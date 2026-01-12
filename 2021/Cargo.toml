@@ -3,6 +3,10 @@ name = "advent-rust-2021"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+default = []
+render_image = []
+
 [dependencies]
 advent-lib = { path = "../shared" }
 advent-macros = { path = "../macros" }

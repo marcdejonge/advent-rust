@@ -21,8 +21,9 @@ pub struct Grid<T> {
 }
 
 #[repr(u8)]
-#[derive(FromRepr, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(FromRepr, PartialEq, Eq, PartialOrd, Ord, Default, Clone, Copy)]
 pub enum FillField {
+    #[default]
     Empty = b'.',
     Filled = b'#',
 }
