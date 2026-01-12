@@ -191,19 +191,21 @@ impl<const D: usize, T> Index<usize> for Point<D, T> {
     fn index(&self, index: usize) -> &Self::Output { &self.coords[index] }
 }
 
+impl<const D: usize, T> Vector<D, T> {
+    pub fn euler(&self) -> T
+    where
+        T: Signed + Sum + Copy,
+    {
+        self.coords.iter().map(|c| abs(*c)).sum()
+    }
+}
+
 impl<T> Vector<2, T>
 where
     T: Copy,
 {
     pub const fn x(&self) -> T { self.coords[0] }
     pub const fn y(&self) -> T { self.coords[1] }
-
-    pub fn euler(&self) -> T
-    where
-        T: Signed,
-    {
-        abs(self.coords[0]) + abs(self.coords[1])
-    }
 }
 
 impl<T> Vector<3, T>
