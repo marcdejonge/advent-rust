@@ -8,6 +8,9 @@ fi
 YEAR=$1
 DAY_NUM=$2
 
+SCRIPT_DIR=$(dirname -- "${BASH_SOURCE[0]}" )
+cd $SCRIPT_DIR
+
 if ! [[ "$YEAR" =~ ^[0-9]{4}$ ]]; then
     echo "Year must be a four-digit number."
     exit 1
