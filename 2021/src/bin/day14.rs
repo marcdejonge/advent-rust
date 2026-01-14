@@ -1,5 +1,4 @@
 #![feature(test)]
-#![feature(array_windows)]
 
 use advent_lib::{
     builder::with_default,
