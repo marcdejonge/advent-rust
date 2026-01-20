@@ -1,6 +1,5 @@
 #![feature(test)]
 #![feature(portable_simd)]
-#![feature(slice_as_array)]
 #![feature(array_try_from_fn)]
 
 use advent_lib::{parsing::*, *};
@@ -159,8 +158,7 @@ impl Joltages {
                 {
                     None
                 } else {
-                    let mut next_target = Joltages(self.0 - selected_switches.joltages);
-                    next_target.0 /= Self::TWO;
+                    let next_target = Joltages((self.0 - selected_switches.joltages) / Self::TWO);
                     Some(2 * next_target.min_presses(switches_selection)? + selected_switches.len)
                 }
             })
