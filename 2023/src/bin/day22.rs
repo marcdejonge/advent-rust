@@ -109,7 +109,7 @@ struct BrickDropped {
 impl BrickDropped {
     fn calc_dropped_bricks(&mut self, support: &BrickSupport, key: &Key) -> usize {
         if let Some((dropped, _)) = self.bricks.get(key) {
-            return dropped.len() - 1;
+            return dropped.count() - 1;
         }
         // println!("Calculating for {key}");
 
@@ -146,7 +146,7 @@ impl BrickDropped {
             }
         }
 
-        let count = dropped_bricks.len() - 1;
+        let count = dropped_bricks.count() - 1;
         // println!("Saved {count} for {key}:\n{dropped_keys:?}");
         self.bricks.insert(*key, (dropped_bricks, supporting_bricks));
         count
@@ -160,7 +160,7 @@ fn calculate_part1(input: &Input) -> usize {
             single_support.insert((*supported_by.iter().next().unwrap()).into());
         }
     });
-    input.starting_bricks.len() - single_support.len()
+    input.starting_bricks.len() - single_support.count()
 }
 
 fn calculate_part2(input: &Input) -> usize {

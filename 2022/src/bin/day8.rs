@@ -61,7 +61,7 @@ fn calculate_part1(tree_heights: &Grid<Height>) -> usize {
             }
         },
     )
-    .len()
+    .count()
 }
 
 fn calculate_part2(tree_heights: &Grid<Height>) -> usize {

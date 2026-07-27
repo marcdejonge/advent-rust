@@ -10,14 +10,14 @@ render_image = []
 [dependencies]
 advent-lib = { path = "../shared" }
 advent-macros = { path = "../macros" }
-bit-set = "0.8.0"
+bit-set = "0.11"
 bitstream-io = "4"
-fxhash = "0.2.1"
-memoize = "0.5"
+fxhash = "0.2"
+memoize = "0.6"
 nom = "8"
-nom-parse-trait = "0.4.1"
-nom-parse-macros = "0.4.2"
-rayon = "1.10.0"
+nom-parse-trait = "0.4"
+nom-parse-macros = "0.4"
+rayon = "1.10"
 smallvec = "1"
 
 [profile.release]
