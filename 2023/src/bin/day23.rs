@@ -6,7 +6,7 @@ use advent_lib::grid::Grid;
 use advent_lib::iter_utils::IteratorUtils;
 use advent_lib::*;
 use advent_macros::FromRepr;
-use fxhash::{FxHashMap, FxHashSet};
+use fxhash::{FxBuildHasher, FxHashMap, FxHashSet};
 use nom_parse_macros::parse_from;
 use petgraph::algo::all_simple_paths;
 use petgraph::prelude::*;
@@ -137,7 +137,7 @@ fn calculate_part1(input: &Input) -> usize {
         }
     });
 
-    all_simple_paths(&graph, start, end, 0, None)
+    all_simple_paths::<_, _, FxBuildHasher>(&graph, start, end, 0, None)
         .map(|path| determine_weight(&graph, path))
         .max()
         .unwrap()
@@ -148,7 +148,7 @@ fn calculate_part2(input: &Input) -> usize {
         if let Some(cell) = input.grid.get(to) { cell != &Wall } else { false }
     });
 
-    all_simple_paths(&graph, start, end, 0, None)
+    all_simple_paths::<_, _, FxBuildHasher>(&graph, start, end, 0, None)
         .map(|path| determine_weight(&graph, path))
         .max()
         .unwrap()
