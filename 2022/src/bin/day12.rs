@@ -1,11 +1,8 @@
-#![feature(test)]
-
 use advent_lib::direction::Direction;
 use advent_lib::grid::{Grid, Location};
 use advent_lib::parsing::single_match;
-use advent_lib::search::{a_star_search, SearchGraph, SearchGraphWithGoal};
+use advent_lib::search::{SearchGraph, SearchGraphWithGoal, a_star_search};
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[parse_from(map(single_match(AsChar::is_alpha), |value: u8| (value, match value {
     b'S' => 0,
@@ -39,11 +36,7 @@ fn calculate_part1(grid: &Grid<Node>) -> usize {
     let graph = grid.search_graph(
         end_node,
         |_, current, next| {
-            if next.height - current.height <= 1 {
-                Some(1)
-            } else {
-                None
-            }
+            if next.height - current.height <= 1 { Some(1) } else { None }
         },
         |_| 0,
     );
@@ -64,11 +57,7 @@ fn calculate_part2(grid: &Grid<Node>) -> usize {
             Direction::ALL.into_iter().filter_map(move |dir| {
                 let next = location + dir;
                 let next_height = self.grid.get(next)?.height;
-                if next_height - current_height >= -1 {
-                    Some((next, 1))
-                } else {
-                    None
-                }
+                if next_height - current_height >= -1 { Some((next, 1)) } else { None }
             })
         }
     }

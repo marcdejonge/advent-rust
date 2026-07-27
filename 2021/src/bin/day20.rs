@@ -1,8 +1,5 @@
-#![feature(test)]
-
 use advent_lib::grid::FillField as Field;
 use advent_lib::{geometry::vector2, grid::Grid, parsing::double_line_ending, *};
-use nom_parse_macros::parse_from;
 
 #[parse_from(separated_pair((), double_line_ending, ()))]
 struct Input {

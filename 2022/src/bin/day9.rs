@@ -1,19 +1,20 @@
-#![feature(test)]
-
 use advent_lib::direction::Direction;
-use advent_lib::geometry::{point2, Point, Vector};
+use advent_lib::geometry::{Point, Vector, point2};
 use advent_lib::parsing::single_space;
 use advent_lib::*;
 use fxhash::FxBuildHasher;
-use nom_parse_macros::parse_from;
 use std::collections::HashSet;
 
 #[parse_from(separated_list1(line_ending, separated_pair(Direction::parse, single_space(), i32)))]
 struct Steps(Vec<(Direction, i32)>);
 
-fn calculate_part1(steps: &Steps) -> usize { steps.calculate_from([START; 2]) }
+fn calculate_part1(steps: &Steps) -> usize {
+    steps.calculate_from([START; 2])
+}
 
-fn calculate_part2(steps: &Steps) -> usize { steps.calculate_from([START; 10]) }
+fn calculate_part2(steps: &Steps) -> usize {
+    steps.calculate_from([START; 10])
+}
 
 const START: Point<2, i32> = point2(0, 0);
 

@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use Block::*;
 use advent_lib::direction::Direction;
 use advent_lib::direction::Direction::*;
@@ -8,7 +6,6 @@ use advent_lib::grid::{Grid, Location};
 use advent_lib::parsing::double_line_ending;
 use advent_lib::*;
 use advent_macros::FromRepr;
-use nom_parse_macros::parse_from;
 use std::cmp::PartialEq;
 
 #[parse_from(

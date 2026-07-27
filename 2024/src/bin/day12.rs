@@ -1,11 +1,8 @@
-#![feature(test)]
-
 use advent_lib::direction::CardinalDirection::*;
 use advent_lib::direction::Direction::*;
 use advent_lib::grid::{Grid, Location};
 use advent_lib::iter_utils::{CountIf, SumWith};
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[parse_from(Grid::parse)]
 struct Input {

@@ -1,8 +1,5 @@
-#![feature(test)]
-
 use advent_lib::*;
 use fxhash::FxHashSet;
-use nom_parse_macros::parse_from;
 use std::ops::Shl;
 
 #[parse_from(

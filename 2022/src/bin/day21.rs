@@ -1,10 +1,7 @@
-#![feature(test)]
-
 use advent_lib::key::Key;
 use advent_lib::parsing::separated_map1;
 use advent_lib::*;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 
 #[derive(Clone, Debug)]
 #[parse_from(separated_map1(line_ending, separated_pair(Key::parse, ": ", Monkey::parse)))]

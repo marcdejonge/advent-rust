@@ -1,6 +1,4 @@
-#![feature(test)]
-
-use advent_lib::geometry::{unit_vector, vector3, FindBoundingBox};
+use advent_lib::geometry::{FindBoundingBox, unit_vector, vector3};
 use advent_lib::search::depth_first_search;
 use advent_lib::*;
 use fxhash::{FxBuildHasher, FxHashSet};

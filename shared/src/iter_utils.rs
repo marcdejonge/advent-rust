@@ -3,6 +3,7 @@ use std::cmp::Ordering;
 use std::fmt::Debug;
 use std::hash::Hash;
 use std::iter::Sum;
+use std::mem::{self, MaybeUninit};
 
 use fxhash::FxHashMap;
 
@@ -18,12 +19,12 @@ pub trait IteratorUtils: Iterator {
     fn windowed<const D: usize>(mut self) -> impl Iterator<Item = [Self::Item; D]>
     where
         Self: Sized,
-        Self::Item: Default + Copy,
+        Self::Item: Copy,
     {
-        let mut window: [Self::Item; D] = [Default::default(); D];
+        let mut window: [MaybeUninit<Self::Item>; D] = [const { MaybeUninit::uninit() }; D];
         for e in &mut window[1..] {
             if let Some(value) = self.next() {
-                *e = value;
+                *e = MaybeUninit::new(value);
             } else {
                 break;
             }
@@ -33,8 +34,8 @@ pub trait IteratorUtils: Iterator {
             for ix in 1..D {
                 window[ix - 1] = window[ix];
             }
-            window[D - 1] = item;
-            window
+            window[D - 1] = MaybeUninit::new(item);
+            unsafe { mem::transmute_copy(&window) }
         })
     }
 
@@ -288,7 +289,9 @@ mod zip_with_next_tests {
         )
     }
     #[test]
-    fn single_item() { assert_eq!([1].iter().zip_with_next().collect::<Vec<_>>(), vec![]) }
+    fn single_item() {
+        assert_eq!([1].iter().zip_with_next().collect::<Vec<_>>(), vec![])
+    }
 }
 
 #[test]
@@ -381,7 +384,9 @@ where
     F: FnMut(&L::Item) -> bool,
 {
     #[inline]
-    fn count_if(self, predicate: F) -> usize { self.into_iter().filter(predicate).count() }
+    fn count_if(self, predicate: F) -> usize {
+        self.into_iter().filter(predicate).count()
+    }
 }
 
 pub trait SumWith<O, F> {
@@ -395,5 +400,7 @@ where
     O: Sum,
 {
     #[inline]
-    fn sum_with(self, mapping: F) -> O { self.into_iter().map(mapping).sum() }
+    fn sum_with(self, mapping: F) -> O {
+        self.into_iter().map(mapping).sum()
+    }
 }

@@ -1,13 +1,9 @@
-#![feature(test)]
-#![feature(portable_simd)]
-#![feature(array_try_from_fn)]
-
 use advent_lib::{parsing::*, *};
 use bit_set::BitSet;
 use fxhash::FxHashMap;
 use nom_parse_macros::parse_from;
 use rayon::prelude::*;
-use std::{fmt::Debug, simd::*};
+use std::fmt::Debug;
 
 #[parse_from(({}, delimited(space0, separated_list1(space1, {}), space0), {}))]
 #[derive(Debug)]
@@ -26,7 +22,9 @@ struct Line {
 struct Switch(u32);
 
 impl Switch {
-    fn switches(&self, ix: usize) -> bool { self.0 & (1 << ix) != 0 }
+    fn switches(&self, ix: usize) -> bool {
+        self.0 & (1 << ix) != 0
+    }
 }
 
 #[parse_from(in_brackets(map(is_a(".#"), |input: I| {
@@ -38,7 +36,9 @@ impl Switch {
 struct Lights(u32);
 
 impl Lights {
-    fn flip(&self, switch: &Switch) -> Self { Lights(self.0 ^ switch.0) }
+    fn flip(&self, switch: &Switch) -> Self {
+        Lights(self.0 ^ switch.0)
+    }
 }
 
 fn calculate_part1(lines: &[Line]) -> usize {
@@ -71,7 +71,7 @@ const LANES: usize = 16;
 
 #[derive(Default)]
 struct Switches {
-    joltages: Simd<u16, LANES>,
+    joltages: [u16; LANES],
     len: usize,
 }
 
@@ -79,7 +79,6 @@ impl Switches {
     fn add(&self, switch: Switch) -> Self {
         let mut joltages = self.joltages;
         joltages
-            .as_mut_array()
             .iter_mut()
             .enumerate()
             .filter(|&(ix, _)| switch.switches(ix))
@@ -127,20 +126,19 @@ impl SwitchesSelection {
     }
 }
 
-#[parse_from(in_braces(map(separated_list1(",", u16), |v| Simd::load_or_default(&v))))]
+#[parse_from(in_braces(map(separated_list1(",", u16), |mut joltages: Vec<u16>| {
+    joltages.resize(LANES, 0);
+    joltages.try_into().expect("We've already forced the vector to have exactly LANES elements")
+})))]
 #[derive(Default, Debug, Clone)]
-struct Joltages(Simd<u16, LANES>);
+struct Joltages([u16; LANES]);
 
 impl Joltages {
     fn to_lights(&self) -> Lights {
-        Lights(
-            self.0.to_array().iter().enumerate().fold(0, |accum, (ix, joltage)| {
-                if joltage & 1 != 0 { accum | (1 << ix) } else { accum }
-            }),
-        )
+        Lights(self.0.iter().enumerate().fold(0, |accum, (ix, joltage)| {
+            if joltage & 1 != 0 { accum | (1 << ix) } else { accum }
+        }))
     }
-
-    const TWO: Simd<u16, LANES> = Simd::splat(2);
 
     fn min_presses(&self, switches_selection: &SwitchesSelection) -> Option<usize> {
         switches_selection
@@ -149,16 +147,12 @@ impl Joltages {
             .filter_map(|selected_switches| {
                 if self.0 == selected_switches.joltages {
                     Some(selected_switches.len)
-                } else if selected_switches
-                    .joltages
-                    .as_array()
-                    .iter()
-                    .zip(self.0.as_array().iter())
-                    .any(|(left, right)| left > right)
-                {
-                    None
                 } else {
-                    let next_target = Joltages((self.0 - selected_switches.joltages) / Self::TWO);
+                    let mut joltages = [0; LANES];
+                    for (ix, joltage) in joltages.iter_mut().enumerate() {
+                        *joltage = (self.0[ix].checked_sub(selected_switches.joltages[ix])?) / 2;
+                    }
+                    let next_target = Joltages(joltages);
                     Some(2 * next_target.min_presses(switches_selection)? + selected_switches.len)
                 }
             })

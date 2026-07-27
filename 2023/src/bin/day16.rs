@@ -1,16 +1,12 @@
-#![feature(test)]
-#![feature(iter_collect_into)]
-
-use fxhash::FxHashSet;
-use rayon::prelude::*;
-
 use advent_lib::direction::Direction;
 use advent_lib::direction::Direction::*;
-use advent_lib::geometry::{point2, Point};
+use advent_lib::geometry::{Point, point2};
 use advent_lib::grid::Grid;
 use advent_lib::search::depth_first_search;
 use advent_lib::*;
 use advent_macros::FromRepr;
+use fxhash::FxHashSet;
+use rayon::prelude::*;
 
 fn neighbours(
     grid: &Grid<Mirror>,
@@ -82,7 +78,9 @@ enum Mirror {
     TurnLeft = b'/',
 }
 
-fn calculate_part1(grid: &Grid<Mirror>) -> usize { visit_grid(grid, point2(0, 0), East) }
+fn calculate_part1(grid: &Grid<Mirror>) -> usize {
+    visit_grid(grid, point2(0, 0), East)
+}
 
 fn calculate_part2(grid: &Grid<Mirror>) -> usize {
     [

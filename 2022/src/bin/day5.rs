@@ -1,10 +1,7 @@
-#![feature(test)]
-
 use advent_lib::parsing::{
     double_line_ending, in_brackets, separated_lines1, single_match, single_space,
 };
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[derive(Debug)]
 #[parse_from(separated_pair(
@@ -30,9 +27,13 @@ struct Input {
     command_lines: Vec<Command>,
 }
 
-fn calculate_part1(input: &Input) -> String { input.calculate(true) }
+fn calculate_part1(input: &Input) -> String {
+    input.calculate(true)
+}
 
-fn calculate_part2(input: &Input) -> String { input.calculate(false) }
+fn calculate_part2(input: &Input) -> String {
+    input.calculate(false)
+}
 
 day_main!(Input);
 

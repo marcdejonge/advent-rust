@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use crate::Block::*;
 use advent_lib::direction::Direction;
 use advent_lib::direction::Direction::*;
@@ -7,7 +5,6 @@ use advent_lib::grid::{Grid, Location};
 use advent_lib::*;
 use advent_macros::FromRepr;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 use priority_queue::PriorityQueue;
 use std::cmp::{Reverse, min};
 use std::collections::hash_map::Entry::Vacant;
@@ -39,7 +36,9 @@ struct Step {
 }
 
 impl Step {
-    fn new(loc: Location, dir: Direction) -> Self { Step { loc, dir } }
+    fn new(loc: Location, dir: Direction) -> Self {
+        Step { loc, dir }
+    }
 }
 
 impl Input {
@@ -97,7 +96,9 @@ impl Input {
     }
 }
 
-fn calculate_part1(input: &Input) -> u32 { input.find_all_paths().0 }
+fn calculate_part1(input: &Input) -> u32 {
+    input.find_all_paths().0
+}
 
 fn calculate_part2(input: &Input) -> usize {
     let visited = input.find_all_paths().1;

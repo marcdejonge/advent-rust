@@ -1,8 +1,4 @@
-#![feature(test)]
-#![allow(clippy::ptr_arg)]
-
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[parse_from]
 enum Command {

@@ -1,35 +1,22 @@
-#![feature(test, int_from_ascii)]
+use advent_lib::*;
 
-use advent_lib::{day_main, day_test};
-use nom::{
-    bytes::complete::is_a, character::complete::line_ending, combinator::map,
-    multi::separated_list0, Parser,
-};
-use nom_parse_trait::ParseFrom;
-
+#[parse_from(map(
+    separated_list0(
+        line_ending,
+        map(is_a("01"), |s: I| {
+            s.as_bytes().iter()
+                .fold(0u32, |acc, &b| (acc << 1) | ((b - b'0') as u32))
+        }),
+    ),
+    |numbers| {
+        let bit_count = numbers.iter().fold(0u32, |acc, nr| acc | nr).count_ones();
+        let all_bits = (0..bit_count).map(|i| 1 << i).collect();
+        ( numbers, all_bits )
+    }
+))]
 struct Input {
     numbers: Vec<u32>,
     all_bits: Vec<u32>,
-}
-
-impl ParseFrom<&[u8]> for Input {
-    fn parse(input: &[u8]) -> nom::IResult<&[u8], Self> {
-        map(
-            separated_list0(
-                line_ending,
-                map(is_a("01"), |s: &[u8]| {
-                    s.iter()
-                        .fold(0u32, |acc, &b| (acc << 1) | ((b - b'0') as u32))
-                }),
-            ),
-            |numbers| {
-                let bit_count = numbers.iter().fold(0u32, |acc, nr| acc | nr).count_ones();
-                let all_bits = (0..bit_count).map(|i| 1 << i).collect();
-                Input { numbers, all_bits }
-            },
-        )
-        .parse_complete(input)
-    }
 }
 
 fn has_majority_ones(numbers: &[u32], mask: u32) -> bool {

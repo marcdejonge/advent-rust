@@ -1,10 +1,6 @@
-#![feature(test)]
-extern crate core;
-
 use advent_lib::parsing::{double_line_ending, many_1_n};
 use advent_lib::*;
 use advent_macros::FromRepr;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 use smallvec::SmallVec;
 
@@ -36,7 +32,9 @@ struct Node {
 }
 
 impl Node {
-    fn new() -> Self { Node { next: [None; 5], is_end: false } }
+    fn new() -> Self {
+        Node { next: [None; 5], is_end: false }
+    }
 
     fn next(&self, color: Color) -> Option<usize> {
         match color {

@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::{
     geometry::point2,
     grid::Grid,
@@ -7,7 +5,6 @@ use advent_lib::{
     *,
 };
 use fxhash::FxHashSet;
-use nom_parse_macros::parse_from;
 
 type Point = advent_lib::geometry::Point<2, i32>;
 

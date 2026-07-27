@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::{geometry::Vector, grid::*, iter_utils::CountIf, parsing::*, *};
 use nom_parse_macros::parse_from;
 

@@ -1,6 +1,4 @@
-#![feature(test)]
-use advent_lib::{day_main, day_test};
-use nom_parse_macros::parse_from;
+use advent_lib::*;
 
 #[parse_from]
 enum Command {

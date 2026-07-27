@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::*;
 use nom_parse_macros::parse_from;
 
@@ -27,8 +25,12 @@ impl Bank {
     }
 }
 
-fn calculate_part1(banks: &[Bank]) -> u64 { banks.iter().map(|b| b.largest_joltage(2)).sum() }
-fn calculate_part2(banks: &[Bank]) -> u64 { banks.iter().map(|b| b.largest_joltage(12)).sum() }
+fn calculate_part1(banks: &[Bank]) -> u64 {
+    banks.iter().map(|b| b.largest_joltage(2)).sum()
+}
+fn calculate_part2(banks: &[Bank]) -> u64 {
+    banks.iter().map(|b| b.largest_joltage(12)).sum()
+}
 
 day_main!(Vec<Bank>);
 

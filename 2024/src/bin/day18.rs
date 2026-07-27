@@ -1,12 +1,9 @@
-#![feature(test)]
-
 use advent_lib::direction::Direction;
 use advent_lib::geometry::point2;
 use advent_lib::grid::Location;
-use advent_lib::search::{a_star_search, SearchGraph, SearchGraphWithGoal};
+use advent_lib::search::{SearchGraph, SearchGraphWithGoal, a_star_search};
 use advent_lib::*;
 use fxhash::FxHashSet;
-use nom_parse_macros::parse_from;
 use std::ops::Range;
 
 #[parse_from(separated_list1(line_ending, ()))]
@@ -42,8 +39,12 @@ impl SearchGraph for Memory {
 }
 
 impl SearchGraphWithGoal for Memory {
-    fn is_goal(&self, loc: Location) -> bool { loc == self.target }
-    fn heuristic(&self, loc: Location) -> Self::Score { (loc - self.target).euler() }
+    fn is_goal(&self, loc: Location) -> bool {
+        loc == self.target
+    }
+    fn heuristic(&self, loc: Location) -> Self::Score {
+        (loc - self.target).euler()
+    }
 }
 
 impl Input {
@@ -71,7 +72,9 @@ impl Input {
     }
 }
 
-fn calculate_part1(input: &Input) -> usize { input.find_path(input.start_take).unwrap() }
+fn calculate_part1(input: &Input) -> usize {
+    input.find_path(input.start_take).unwrap()
+}
 
 fn calculate_part2(input: &Input) -> i32 {
     let found = input.find_first_blocking_memory(input.start_take..input.locations.len());

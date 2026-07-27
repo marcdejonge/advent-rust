@@ -1,13 +1,10 @@
-#![feature(test)]
-
 use advent_lib::direction::Direction;
 use advent_lib::direction::Direction::*;
-use advent_lib::geometry::{point2, Point};
+use advent_lib::geometry::{Point, point2};
 use advent_lib::grid::Grid;
 use advent_lib::parsing::single_digit;
-use advent_lib::search::{a_star_search, SearchGraph, SearchGraphWithGoal};
+use advent_lib::search::{SearchGraph, SearchGraphWithGoal, a_star_search};
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[parse_from(map(single_digit(), |b: u8| b - b'0'))]
 struct Digit(u8);
@@ -19,7 +16,9 @@ struct Target<'a> {
 }
 
 impl Target<'_> {
-    fn goal(&self) -> Point<2, i32> { point2(self.grid.width() - 1, self.grid.height() - 1) }
+    fn goal(&self) -> Point<2, i32> {
+        point2(self.grid.width() - 1, self.grid.height() - 1)
+    }
 
     fn calc_path_cost(&self, path: &[(Point<2, i32>, Direction, i32)]) -> usize {
         path.iter()
@@ -75,7 +74,9 @@ impl SearchGraphWithGoal for Target<'_> {
         self.goal() == node.0 && node.2 >= self.min_steps
     }
 
-    fn heuristic(&self, node: Self::Node) -> Self::Score { (self.goal() - node.0).euler() }
+    fn heuristic(&self, node: Self::Node) -> Self::Score {
+        (self.goal() - node.0).euler()
+    }
 }
 
 fn calculate_part1(grid: &Grid<Digit>) -> usize {

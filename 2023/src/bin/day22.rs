@@ -1,14 +1,10 @@
-#![feature(test)]
-
-use std::collections::VecDeque;
-
-use advent_lib::geometry::{point2, Point};
+use advent_lib::geometry::{Point, point2};
 use advent_lib::key::Key;
 use advent_lib::lines::LineSegment;
 use advent_lib::parsing::{parsable_pair, separated_lines1};
 use advent_lib::*;
 use fxhash::{FxHashMap, FxHashSet};
-use nom_parse_macros::parse_from;
+use std::collections::VecDeque;
 
 #[parse_from(map(parsable_pair("~"), |(start, end)| LineSegment{ start, end }))]
 struct Brick(LineSegment<3, i64>);
@@ -21,7 +17,9 @@ impl Brick {
         x_range.flat_map(move |x| y_range.clone().map(move |y| point2(x, y)))
     }
 
-    fn height(&self) -> i64 { self.0.end.z() - self.0.start.z() + 1 }
+    fn height(&self) -> i64 {
+        self.0.end.z() - self.0.start.z() + 1
+    }
 }
 
 #[parse_from(map(separated_lines1(), |mut bricks: Vec<Brick>| {

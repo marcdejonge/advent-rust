@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::{
     geometry::{point2, vector2},
     grid::{Grid, Location},
@@ -7,7 +5,6 @@ use advent_lib::{
     search::a_star_search,
     *,
 };
-use nom_parse_macros::parse_from;
 
 #[derive(Clone, Copy, Default)]
 #[parse_from(map(single_digit(), |b| (b - b'0') as i32))]

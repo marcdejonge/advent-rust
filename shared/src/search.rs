@@ -127,7 +127,7 @@ where
         buckets.push(Vec::with_capacity(32));
     }
     let mut input = input.collect::<Vec<_>>();
-    input.sort_by(|l, r| get_score(&r.1).cmp(&get_score(&l.1)));
+    input.sort_by_key(|l| std::cmp::Reverse(get_score(&l.1)));
     input.iter().for_each(|item| buckets[item.0 as usize & split_mask].push(item));
 
     let mut max: S = Default::default();

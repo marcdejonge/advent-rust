@@ -1,12 +1,9 @@
-#![feature(test)]
-
 use advent_lib::iter_utils::IteratorUtils;
 use advent_lib::key::Key;
 use advent_lib::parsing::parsable_pair;
 use advent_lib::*;
 use fxhash::{FxHashMap, FxHashSet};
 use itertools::Itertools;
-use nom_parse_macros::parse_from;
 type Nodes = FxHashSet<Key>;
 type Graph = FxHashMap<Key, Nodes>;
 

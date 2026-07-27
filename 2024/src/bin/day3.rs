@@ -1,9 +1,5 @@
-#![feature(test)]
-extern crate core;
-
 use advent_lib::parsing::find_many_skipping_unknown;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[parse_from]
 #[derive(Debug, PartialEq, Eq)]

@@ -1,8 +1,5 @@
-#![feature(test)]
-
 use advent_lib::{iter_utils::SumWith, *};
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 
 #[parse_from(separated_list1(",", i32))]
 struct Input(Vec<i32>);

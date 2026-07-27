@@ -1,16 +1,12 @@
-#![feature(test)]
-
-use advent_lib::direction::Direction;
-use advent_lib::geometry::{point2, vector2, Point, Vector};
-use advent_lib::grid::{uneven_grid_parser, Grid};
+use advent_lib::direction::{Direction, Direction::*};
+use advent_lib::geometry::{Point, Vector, point2, vector2};
+use advent_lib::grid::{Grid, uneven_grid_parser};
 use advent_lib::parsing::double_line_ending;
 use advent_lib::*;
 use advent_macros::FromRepr;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 use std::cmp::min;
 use std::ops::Neg;
-use Direction::*;
 
 use crate::FieldType::*;
 
@@ -32,7 +28,9 @@ struct Person {
 }
 
 impl Person {
-    fn step(&self) -> Person { Person { dir: self.dir, pos: self.pos + self.dir } }
+    fn step(&self) -> Person {
+        Person { dir: self.dir, pos: self.pos + self.dir }
+    }
 
     fn score(&self) -> i32 {
         (self.pos.x() + 1) * 4 + (self.pos.y() + 1) * 1000 + i32::from(self.dir)
@@ -270,9 +268,13 @@ fn calculate(input: &Input, block_jump: &BlockJumps) -> i32 {
     person.score()
 }
 
-fn calculate_part1(input: &Input) -> i32 { calculate(input, &input.block_jump_2d) }
+fn calculate_part1(input: &Input) -> i32 {
+    calculate(input, &input.block_jump_2d)
+}
 
-fn calculate_part2(input: &Input) -> i32 { calculate(input, &input.block_jump_3d) }
+fn calculate_part2(input: &Input) -> i32 {
+    calculate(input, &input.block_jump_3d)
+}
 
 day_main!(Input);
 day_test!( 22, example => 6032, 5031 );
@@ -281,9 +283,9 @@ day_test!( 22 => 197160, 145065 );
 #[cfg(test)]
 mod tests {
     use crate::Command;
-    use nom::multi::many1;
     use nom::IResult;
     use nom::Parser;
+    use nom::multi::many1;
     use nom_parse_trait::ParseFrom;
 
     #[test]

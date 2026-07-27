@@ -1,9 +1,6 @@
-#![feature(test)]
-#![feature(iter_map_windows)]
-
 use std::cmp::Reverse;
 
-use advent_lib::*;
+use advent_lib::{iter_utils::IteratorUtils, *};
 use rayon::prelude::*;
 
 type Point = advent_lib::geometry::Point<2, i32>;
@@ -44,7 +41,8 @@ fn calculate_part2(points: &[Point]) -> i64 {
     let mut lines: Vec<_> = points
         .iter()
         .chain(points.iter().take(1)) // Chain the first one to create the last to first line segment
-        .map_windows(|[p1, p2]| Line::from((**p1, **p2)))
+        .zip_with_next()
+        .map(|(p1, p2)| Line::from((*p1, *p2)))
         .collect();
 
     // Add lines to corners that make this polygon non-convex, to prevent us selecting boxes that

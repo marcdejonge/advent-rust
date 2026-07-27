@@ -1,12 +1,9 @@
-#![feature(test)]
-
 use advent_lib::key::Key;
 use advent_lib::search::{
     breadth_first_search, depth_first_search, find_max_nonoverlapping_combination,
 };
 use advent_lib::*;
 use fxhash::{FxBuildHasher, FxHashMap};
-use nom_parse_macros::parse_from;
 use std::collections::HashMap;
 
 type Distance = i32;

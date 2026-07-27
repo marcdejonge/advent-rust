@@ -1,10 +1,7 @@
-#![feature(test)]
-
 use advent_lib::grid::Grid;
 use advent_lib::parsing::single_match;
 use advent_lib::*;
 use bit_set::BitSet;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 
 #[derive(Clone)]

@@ -1,9 +1,5 @@
-#![feature(test)]
-#![allow(clippy::ptr_arg)]
-
 use advent_lib::search::depth_first_search;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use std::mem::transmute;
 use std::ops::{Add, Index, Sub};
 
@@ -122,7 +118,9 @@ impl Sub<RobotCost> for Materials {
 }
 
 impl Default for ActiveRobots {
-    fn default() -> Self { ActiveRobots { ore: 1, clay: 0, obsidian: 0, geode: 0 } }
+    fn default() -> Self {
+        ActiveRobots { ore: 1, clay: 0, obsidian: 0, geode: 0 }
+    }
 }
 
 impl Materials {
@@ -153,7 +151,9 @@ impl State {
         max.clamp(0, Count::MAX as u32) as Count
     }
 
-    fn calc_geodes(&self) -> Count { self.materials.geode + self.active_robots.geode * self.time }
+    fn calc_geodes(&self) -> Count {
+        self.materials.geode + self.active_robots.geode * self.time
+    }
 
     fn next_robot(&self, cost: RobotCost, robot: Robot) -> Option<State> {
         let mut available = self.materials;
@@ -257,7 +257,9 @@ mod tests {
 
     #[test]
     fn example_steps_verification() {
-        let blueprint : IResult<_, _>= Blueprint::parse("Blueprint 1: Each ore robot costs 4 ore. Each clay robot costs 2 ore. Each obsidian robot costs 3 ore and 14 clay. Each geode robot costs 2 ore and 7 obsidian.");
+        let blueprint: IResult<_, _> = Blueprint::parse(
+            "Blueprint 1: Each ore robot costs 4 ore. Each clay robot costs 2 ore. Each obsidian robot costs 3 ore and 14 clay. Each geode robot costs 2 ore and 7 obsidian.",
+        );
         let blueprint = blueprint.unwrap().1;
         let state = State { time: 24, ..State::default() };
         let state = state.next_with_clay(&blueprint).unwrap();

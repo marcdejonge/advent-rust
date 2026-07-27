@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use Operation::*;
 use advent_lib::key::Key;
 use advent_lib::parsing::{double_line_ending, separated_map1};
@@ -7,7 +5,6 @@ use advent_lib::*;
 use fxhash::FxHashMap;
 use itertools::Either::{Left, Right};
 use itertools::{Either, Itertools};
-use nom_parse_macros::parse_from;
 use std::fmt::{Debug, Formatter};
 use std::mem::swap;
 
@@ -102,7 +99,9 @@ const X: Key = Key::fixed(b"x00");
 const Y: Key = Key::fixed(b"y00");
 const Z: Key = Key::fixed(b"z00");
 
-fn create_key(from: Key, id: usize) -> Key { from + (id / 10) * 36 + (id % 10) }
+fn create_key(from: Key, id: usize) -> Key {
+    from + (id / 10) * 36 + (id % 10)
+}
 
 impl Computer {
     fn find_target_of_expression(&self, expected: &Expression) -> Option<Key> {

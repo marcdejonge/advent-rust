@@ -1,10 +1,7 @@
-#![feature(test)]
-
 use advent_lib::direction::CardinalDirection;
-use advent_lib::geometry::{vector2, vector4, Point, Vector};
+use advent_lib::geometry::{Point, Vector, vector2, vector4};
 use advent_lib::grid::Grid;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 
 #[parse_from(separated_list1(line_ending, ()))]

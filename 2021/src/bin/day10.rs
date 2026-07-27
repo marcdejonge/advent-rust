@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::{builder::with_default, *};
 
 #[derive(Default)]

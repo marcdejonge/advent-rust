@@ -1,8 +1,5 @@
-#![feature(test)]
-
 use advent_lib::parsing::double_line_ending;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use std::collections::BinaryHeap;
 
 #[parse_from(separated_list1(double_line_ending, separated_list1(line_ending, i32)))]
@@ -19,9 +16,13 @@ fn sums(input: &Input) -> Vec<i32> {
         .into_sorted_vec()
 }
 
-fn calculate_part1(input: &Input) -> i32 { sums(input).iter().rev().take(1).sum() }
+fn calculate_part1(input: &Input) -> i32 {
+    sums(input).iter().rev().take(1).sum()
+}
 
-fn calculate_part2(input: &Input) -> i32 { sums(input).iter().rev().take(3).sum() }
+fn calculate_part2(input: &Input) -> i32 {
+    sums(input).iter().rev().take(3).sum()
+}
 
 day_main!(Input);
 day_test!( 1, example => 24000, 45000 );

@@ -1,7 +1,4 @@
-#![feature(test)]
-
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[parse_from(separated_list1(line_ending, map(alphanumeric1, |bs: I| bs.as_bytes().to_vec())))]
 struct Input {

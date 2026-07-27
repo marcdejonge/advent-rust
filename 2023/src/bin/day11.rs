@@ -1,12 +1,9 @@
-#![feature(test)]
-
 use crate::Space::*;
 use advent_lib::direction::Direction::*;
-use advent_lib::geometry::{point2, Point};
+use advent_lib::geometry::{Point, point2};
 use advent_lib::grid::Grid;
 use advent_lib::*;
 use advent_macros::FromRepr;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 use std::ops::{Add, Sub};
 

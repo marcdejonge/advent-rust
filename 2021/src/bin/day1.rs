@@ -1,6 +1,4 @@
-#![feature(test)]
-
-use advent_lib::{day_main, day_test};
+use advent_lib::*;
 
 fn calculate_part1(input: &[u32]) -> usize {
     input.windows(2).filter(|w| w[1] > w[0]).count()

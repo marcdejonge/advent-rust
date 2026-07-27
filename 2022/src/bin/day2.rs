@@ -1,8 +1,5 @@
-#![feature(test)]
-
 use advent_lib::parsing::parsable_pair;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use Left::*;
 use Right::*;
 

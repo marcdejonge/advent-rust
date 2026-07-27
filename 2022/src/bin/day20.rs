@@ -1,8 +1,3 @@
-#![feature(test)]
-#![allow(clippy::ptr_arg)]
-
-extern crate core;
-
 use advent_lib::*;
 
 #[derive(Copy, Clone, Debug)]
@@ -13,9 +8,13 @@ struct NumberNode {
     prev: usize,
 }
 
-fn calculate_part1(numbers: &[i64]) -> i64 { calculate(create_nodes(numbers, 1), 1) }
+fn calculate_part1(numbers: &[i64]) -> i64 {
+    calculate(create_nodes(numbers, 1), 1)
+}
 
-fn calculate_part2(numbers: &[i64]) -> i64 { calculate(create_nodes(numbers, 811589153), 10) }
+fn calculate_part2(numbers: &[i64]) -> i64 {
+    calculate(create_nodes(numbers, 811589153), 10)
+}
 
 fn create_nodes(numbers: &[i64], multiply: i64) -> Vec<NumberNode> {
     let mut result = Vec::with_capacity(5000);

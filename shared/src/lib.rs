@@ -16,3 +16,6 @@ pub mod rgb;
 pub mod search;
 pub mod small_string;
 pub mod test_utils;
+
+pub use advent_macros::day_test;
+pub use nom_parse_macros::parse_from;

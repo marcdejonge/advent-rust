@@ -1,10 +1,5 @@
-#![feature(test)]
-
-use advent_lib::{
-    day_main, day_test,
-    parsing::{double_line_ending, separated_array, separated_array_with},
-};
-use nom_parse_macros::parse_from;
+use advent_lib::parsing::{double_line_ending, separated_array, separated_array_with};
+use advent_lib::*;
 
 const MARKED: u32 = u32::MAX;
 

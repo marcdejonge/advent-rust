@@ -1,9 +1,5 @@
-#![feature(test)]
-#![feature(iter_array_chunks)]
-
 use advent_lib::parsing::{double_line_ending, separated_lines1};
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 use std::ops::Range;
 
@@ -117,10 +113,9 @@ fn calculate_part1(input: &Input) -> i64 {
 fn calculate_part2(input: &Input) -> i64 {
     input
         .seeds
-        .iter()
-        .array_chunks::<2>()
+        .chunks(2)
         .par_bridge()
-        .map(|[&start, &count]| start..start + count)
+        .map(|pair| pair[0]..pair[0] + pair[1])
         .flat_map(|seed_range| {
             input
                 .mappings

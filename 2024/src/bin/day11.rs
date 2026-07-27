@@ -1,8 +1,5 @@
-#![feature(test)]
-
 use advent_lib::*;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 
 type Count = u64;
 
@@ -16,7 +13,9 @@ struct Memoized {
 }
 
 impl Memoized {
-    fn new() -> Memoized { Memoized { memory: FxHashMap::default() } }
+    fn new() -> Memoized {
+        Memoized { memory: FxHashMap::default() }
+    }
 
     fn how_many_splits(&mut self, start: u64, times: u64) -> Count {
         if let Some(answer) = self.memory.get(&(start, times)) {

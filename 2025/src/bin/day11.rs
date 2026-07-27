@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::{key::Key, parsing::separated_map1, *};
 use fxhash::FxHashMap;
 use nom_parse_macros::parse_from;

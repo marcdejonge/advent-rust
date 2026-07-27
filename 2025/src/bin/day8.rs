@@ -1,6 +1,3 @@
-#![feature(test)]
-#![feature(iter_collect_into)]
-
 use advent_lib::{disjoint_set::DisjointSet, *};
 use itertools::Itertools;
 use nom_parse_macros::parse_from;
@@ -21,19 +18,15 @@ struct Input {
 fn sorted_distances(points: &[Point]) -> Vec<DistancedPair> {
     let mut result = Vec::with_capacity(points.len() * points.len() / 2);
 
-    points
-        .iter()
-        .enumerate()
-        .flat_map(|(left_ix, left)| {
-            points.iter().enumerate().skip(left_ix + 1).map(move |(right_ix, right)| {
-                let dist_vec = *right - *left;
-                let distance = dist_vec.x() * dist_vec.x()
-                    + dist_vec.y() * dist_vec.y()
-                    + dist_vec.z() * dist_vec.z();
-                (distance, left_ix, right_ix)
-            })
+    result.extend(points.iter().enumerate().flat_map(|(left_ix, left)| {
+        points.iter().enumerate().skip(left_ix + 1).map(move |(right_ix, right)| {
+            let dist_vec = *right - *left;
+            let distance = dist_vec.x() * dist_vec.x()
+                + dist_vec.y() * dist_vec.y()
+                + dist_vec.z() * dist_vec.z();
+            (distance, left_ix, right_ix)
         })
-        .collect_into(&mut result);
+    }));
 
     result.par_sort_unstable();
 

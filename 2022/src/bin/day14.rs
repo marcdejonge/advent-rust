@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::direction::Direction;
 use advent_lib::geometry::point2;
 use advent_lib::grid::Grid;
@@ -7,7 +5,6 @@ use advent_lib::iter_utils::IteratorUtils;
 use advent_lib::lines::LineSegment;
 use advent_lib::*;
 use advent_macros::FromRepr;
-use nom_parse_macros::parse_from;
 use std::ops::Add;
 
 type Line = LineSegment<2, i32>;
@@ -56,7 +53,9 @@ fn draw_line(grid: &mut Grid<Place>, line: Line, value: Place) {
     }
 }
 
-fn calculate_part1(grid: &PlaceGrid) -> usize { SandDroppingGrid::new(&grid.0).count() }
+fn calculate_part1(grid: &PlaceGrid) -> usize {
+    SandDroppingGrid::new(&grid.0).count()
+}
 
 fn calculate_part2(grid: &PlaceGrid) -> usize {
     let mut grid = SandDroppingGrid::new(&grid.0);

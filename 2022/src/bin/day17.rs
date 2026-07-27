@@ -1,10 +1,7 @@
-#![feature(test)]
-
 use advent_lib::direction::Direction;
 use advent_lib::geometry::{point2, vector2};
 use advent_lib::*;
 use fxhash::FxBuildHasher;
-use nom_parse_macros::parse_from;
 use std::collections::HashMap;
 
 #[parse_from(many1(Direction::parse))]
@@ -62,7 +59,9 @@ struct Field {
 }
 
 impl Field {
-    fn new() -> Field { Field { rocks: Vec::with_capacity(100), move_ix: 0 } }
+    fn new() -> Field {
+        Field { rocks: Vec::with_capacity(100), move_ix: 0 }
+    }
 
     fn test_shape_fit(&self, shape: &[Vector], point: Point) -> bool {
         shape.iter().all(|sp| {
@@ -100,7 +99,9 @@ impl Field {
         }
     }
 
-    fn top_line(&self) -> [u8; 7] { *self.rocks.last().unwrap() }
+    fn top_line(&self) -> [u8; 7] {
+        *self.rocks.last().unwrap()
+    }
 }
 
 #[derive(Hash, PartialEq, Eq)]

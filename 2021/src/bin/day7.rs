@@ -1,9 +1,5 @@
-#![feature(test)]
-
-use std::ops::Range;
-
 use advent_lib::{iter_utils::SumWith, *};
-use nom_parse_macros::parse_from;
+use std::ops::Range;
 
 #[parse_from(separated_list1(",", i32))]
 struct Input {

@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::{day_main_half, day_test};
 use nom::bytes::take_while;
 use nom::combinator::map;

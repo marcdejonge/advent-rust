@@ -1,7 +1,4 @@
-#![feature(test)]
-
 use advent_lib::{direction::CardinalDirection, grid::Grid, parsing::single_digit, *};
-use nom_parse_macros::parse_from;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 #[parse_from(map(single_digit(), |b| (b - b'0') as i32))]

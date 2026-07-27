@@ -1,7 +1,4 @@
-#![feature(test)]
-
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[parse_from(map(alpha1, |bs: I| bs.as_bytes().iter().map(|b| b - b'a').collect()))]
 struct Input {

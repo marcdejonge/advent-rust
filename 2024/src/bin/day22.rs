@@ -1,9 +1,6 @@
-#![feature(test)]
-
 use advent_lib::iter_utils::IteratorUtils;
 use advent_lib::*;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 
 #[parse_from(())]
@@ -12,7 +9,9 @@ struct Input {
 }
 
 #[inline]
-fn mix_and_prune(value: i32, secret: i32) -> i32 { (value ^ secret) & 0xffffff }
+fn mix_and_prune(value: i32, secret: i32) -> i32 {
+    (value ^ secret) & 0xffffff
+}
 
 fn secrets(secret: i32) -> impl Iterator<Item = i32> {
     std::iter::successors(Some(secret), |&n| {

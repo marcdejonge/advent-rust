@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::{
     builder::with_default,
     iter_utils::IteratorUtils,
@@ -7,7 +5,6 @@ use advent_lib::{
     *,
 };
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 use std::ops::{Add, AddAssign};
 
 #[parse_from(separated_pair(

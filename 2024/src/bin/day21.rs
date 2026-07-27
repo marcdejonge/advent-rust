@@ -1,16 +1,12 @@
-#![feature(test)]
-#![feature(iter_map_windows)]
-
 use advent_lib::builder::with_default;
-use advent_lib::geometry::{point2, vector2, Vector};
+use advent_lib::geometry::{Vector, point2, vector2};
 use advent_lib::grid::{Grid, Location};
 use advent_lib::small_string::SmallString;
 use advent_lib::*;
 use fxhash::FxHashMap;
 use nom::IResult;
-use nom_parse_macros::parse_from;
 use nom_parse_trait::ParseFrom;
-use smallvec::{smallvec, SmallVec};
+use smallvec::{SmallVec, smallvec};
 
 #[parse_from(separated_list1(line_ending, map(alphanumeric1, SmallString::from)))]
 struct Input {

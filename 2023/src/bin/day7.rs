@@ -1,12 +1,9 @@
-#![feature(test)]
-
 use std::fmt::{Debug, Formatter, Write};
 
 use enum_map::{Enum, EnumMap};
-use nom::error::ParseError;
 use nom::AsBytes;
 use nom::Parser;
-use nom_parse_macros::parse_from;
+use nom::error::ParseError;
 use rayon::prelude::*;
 
 use crate::Score::*;
@@ -63,11 +60,15 @@ enum Card {
 }
 
 impl PartialOrd for Card {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> { Some(self.cmp(other)) }
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 impl Ord for Card {
-    fn cmp(&self, other: &Self) -> std::cmp::Ordering { self.into_usize().cmp(&other.into_usize()) }
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.into_usize().cmp(&other.into_usize())
+    }
 }
 
 #[derive(Debug, Ord, PartialOrd, Eq, PartialEq, Hash, Copy, Clone)]

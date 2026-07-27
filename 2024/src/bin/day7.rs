@@ -1,7 +1,4 @@
-#![feature(test)]
-
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 
 #[parse_from(separated_list1(line_ending, {}))]
@@ -59,8 +56,12 @@ fn can_make_target_multiply(target: u64, nr: u64, input: &[u64], allow_concat: b
     rem == 0 && can_make_target(div, input, allow_concat)
 }
 
-fn calculate_part1(input: &Input) -> u64 { input.sum_of_targets(false) }
-fn calculate_part2(input: &Input) -> u64 { input.sum_of_targets(true) }
+fn calculate_part1(input: &Input) -> u64 {
+    input.sum_of_targets(false)
+}
+fn calculate_part2(input: &Input) -> u64 {
+    input.sum_of_targets(true)
+}
 
 day_main!(Input);
 day_test!( 7, example1 => 3749, 11387 );

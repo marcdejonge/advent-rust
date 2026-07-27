@@ -1,9 +1,6 @@
-#![feature(test)]
-
 use advent_lib::{key::Key, parsing::peek_char_mapped, *};
 use bit_set::BitSet;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 
 const START: Key = Key::fixed(b"start");
 const END: Key = Key::fixed(b"end");

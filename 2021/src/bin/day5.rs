@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::{
     geometry::{Point, Vector},
     grid::Grid,

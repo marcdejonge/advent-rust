@@ -1,16 +1,12 @@
-#![feature(test)]
-
-use std::ops::Neg;
-
-use fxhash::hash64;
-
 use advent_lib::direction::Direction;
 use advent_lib::direction::Direction::*;
-use advent_lib::geometry::{point2, Point};
+use advent_lib::geometry::{Point, point2};
 use advent_lib::grid::Grid;
 use advent_lib::iter_utils::IteratorUtils;
 use advent_lib::*;
 use advent_macros::FromRepr;
+use fxhash::hash64;
+use std::ops::Neg;
 
 #[repr(u8)]
 #[derive(FromRepr, PartialEq, Clone, Hash)]

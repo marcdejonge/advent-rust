@@ -1,10 +1,7 @@
-#![feature(test)]
-
 use advent_lib::direction::Direction;
 use advent_lib::direction::Direction::*;
 use advent_lib::grid::{Grid, Location};
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,7 +32,9 @@ fn guard_walk(grid: &mut Grid<Field>, start: &Location) -> bool {
     }
 }
 
-fn get_start(grid: &Grid<Field>) -> Location { grid.find(|f| f == &Field::Visited(North)).unwrap() }
+fn get_start(grid: &Grid<Field>) -> Location {
+    grid.find(|f| f == &Field::Visited(North)).unwrap()
+}
 
 fn calculate_part1(grid: &Grid<Field>) -> usize {
     let start = get_start(grid);

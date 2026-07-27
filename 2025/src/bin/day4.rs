@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::{grid::Grid, iter_utils::CountIf, *};
 use advent_macros::FromRepr;
 use fxhash::FxHashMap;

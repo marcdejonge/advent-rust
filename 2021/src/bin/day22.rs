@@ -1,10 +1,4 @@
-#![feature(test)]
-#![feature(linked_list_cursors)]
-#![feature(push_mut)]
-
 use advent_lib::*;
-use nom_parse_macros::parse_from;
-use std::collections::LinkedList;
 
 #[parse_from(separated_pair(alt(value(true, "on"), value(false, "off")), space1, {}))]
 struct Command {
@@ -48,7 +42,7 @@ impl Range {
 }
 
 /// This contains all non-overlapping cuboids and will split cuboids if needed
-struct Cuboids(LinkedList<Cuboid>);
+struct Cuboids(Vec<Cuboid>);
 
 impl Cuboids {
     fn new() -> Self {
@@ -57,44 +51,38 @@ impl Cuboids {
 
     fn insert(&mut self, adding: Cuboid) {
         self.remove(adding); // First remove everything covered by this block, to guarantee there is no overlap
-        self.0.push_back(adding);
+        self.0.push(adding);
     }
 
     fn remove(&mut self, removing: Cuboid) {
-        let mut cursor = self.0.cursor_front_mut();
-        while let Some(curr) = cursor.current() {
-            if curr.overlaps_with(&removing) {
-                let mut overlapped = cursor.remove_current().unwrap();
+        if let Some(index) = self.0.iter().position(|c| c.overlaps_with(&removing)) {
+            let mut overlapped = self.0.swap_remove(index);
 
-                macro_rules! cut_off {
-                    ($id:ident) => {
-                        if removing.$id.from > overlapped.$id.from {
-                            let mut split_off = overlapped;
-                            split_off.$id.to = removing.$id.from - 1;
-                            overlapped.$id.from = removing.$id.from;
-                            self.0.push_back(split_off);
-                        }
-                        if removing.$id.to < overlapped.$id.to {
-                            let mut split_off = overlapped;
-                            split_off.$id.from = removing.$id.to + 1;
-                            overlapped.$id.to = removing.$id.to;
-                            self.0.push_back(split_off);
-                        }
-                    };
-                }
-
-                cut_off!(x);
-                cut_off!(y);
-                cut_off!(z);
-
-                // The overlapped can now be thrown away
-                let _ = overlapped;
-                // Calling the remove function again to make sure there are no other overlaps
-                self.remove(removing);
-                return;
-            } else {
-                cursor.move_next();
+            macro_rules! cut_off {
+                ($id:ident) => {
+                    if removing.$id.from > overlapped.$id.from {
+                        let mut split_off = overlapped;
+                        split_off.$id.to = removing.$id.from - 1;
+                        overlapped.$id.from = removing.$id.from;
+                        self.0.push(split_off);
+                    }
+                    if removing.$id.to < overlapped.$id.to {
+                        let mut split_off = overlapped;
+                        split_off.$id.from = removing.$id.to + 1;
+                        overlapped.$id.to = removing.$id.to;
+                        self.0.push(split_off);
+                    }
+                };
             }
+
+            cut_off!(x);
+            cut_off!(y);
+            cut_off!(z);
+
+            // The overlapped can now be thrown away
+            let _ = overlapped;
+            // Calling the remove function again to make sure there are no other overlaps
+            self.remove(removing);
         }
     }
 

@@ -1,9 +1,6 @@
-#![feature(test)]
-
 use advent_lib::parsing::{double_line_ending, separated_set1};
 use advent_lib::*;
 use fxhash::FxHashSet;
-use nom_parse_macros::parse_from;
 
 #[parse_from(separated_pair(
     separated_set1::<I, E, _, _>(line_ending, separated_pair(u32, "|", u32)),
@@ -29,20 +26,20 @@ impl Almanac {
                     }
                 });
 
-                if new.eq(update) ^ use_changed {
-                    Some(new)
-                } else {
-                    None
-                }
+                if new.eq(update) ^ use_changed { Some(new) } else { None }
             })
             .map(|update| update[update.len() / 2])
             .sum()
     }
 }
 
-fn calculate_part1(almanac: &Almanac) -> u32 { almanac.calculate_middle(false) }
+fn calculate_part1(almanac: &Almanac) -> u32 {
+    almanac.calculate_middle(false)
+}
 
-fn calculate_part2(almanac: &Almanac) -> u32 { almanac.calculate_middle(true) }
+fn calculate_part2(almanac: &Almanac) -> u32 {
+    almanac.calculate_middle(true)
+}
 
 day_main!(Almanac);
 day_test!( 5, example1 => 143, 123 );

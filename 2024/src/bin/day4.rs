@@ -1,10 +1,7 @@
-#![feature(test)]
-
 use crate::Block::*;
 use advent_lib::geometry::{Vector, vector2};
 use advent_lib::grid::{Grid, Location};
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 type Step = Vector<2, i32>;
 

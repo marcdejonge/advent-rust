@@ -1,9 +1,6 @@
-#![feature(test)]
-
 use advent_lib::{iter_utils::IteratorUtils, *};
 use fxhash::FxHashMap;
 use nom::*;
-use nom_parse_macros::parse_from;
 use std::ops::Shl;
 
 #[derive(Debug)]

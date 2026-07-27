@@ -1,9 +1,6 @@
-#![feature(test)]
-
 use advent_lib::grid::Grid;
 use advent_lib::parsing::separated_double_lines1;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[parse_from(separated_double_lines1())]
 struct Grids(Vec<Grid<char>>);

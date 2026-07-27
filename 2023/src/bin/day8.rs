@@ -1,11 +1,8 @@
-#![feature(test)]
-
 use advent_lib::iter_utils::IteratorUtils;
 use advent_lib::key::Key;
 use advent_lib::parsing::{double_line_ending, separated_map1};
 use advent_lib::*;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 use num::integer::lcm;
 use rayon::prelude::*;
 
@@ -47,11 +44,7 @@ impl Input {
         } else {
             return None;
         };
-        if curr == next {
-            None
-        } else {
-            Some(next)
-        }
+        if curr == next { None } else { Some(next) }
     }
 
     fn walk(&self, start: Key) -> impl Iterator<Item = Key> + '_ {

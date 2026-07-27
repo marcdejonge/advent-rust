@@ -1,9 +1,6 @@
-#![feature(test)]
-
 use advent_lib::*;
 use advent_lib::{geometry::vector3, iter_utils::IteratorUtils};
 use fxhash::{FxHashMap, FxHashSet};
-use nom_parse_macros::parse_from;
 use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
 
 type Vector = advent_lib::geometry::Vector<3, i32>;

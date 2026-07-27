@@ -1,8 +1,4 @@
-#![feature(test)]
-#![allow(clippy::ptr_arg)]
-
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use std::str::FromStr;
 
 #[parse_from(map({}, |commands: Vec<Command>| TraverseWithStack::from(&commands).collect() ))]

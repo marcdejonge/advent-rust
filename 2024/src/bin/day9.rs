@@ -1,8 +1,5 @@
-#![feature(test)]
-
 use advent_lib::*;
 use nom::AsBytes;
-use nom_parse_macros::parse_from;
 use std::cmp::max;
 
 #[derive(Clone)]

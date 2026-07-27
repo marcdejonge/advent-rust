@@ -1,8 +1,5 @@
-#![feature(test)]
-
 use advent_lib::{parsing::range_inclusive, *};
 use fxhash::{FxHashMap, FxHashSet};
-use nom_parse_macros::parse_from;
 use std::{cmp::max, ops::RangeInclusive};
 
 #[parse_from(preceded("target area: ", (preceded("x=", range_inclusive(i32, "..")), preceded(", y=", range_inclusive(i32, "..")))))]

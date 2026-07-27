@@ -1,12 +1,9 @@
-#![feature(test)]
-
 use std::ops::Add;
 
 use crate::Spring::{Broken, Operational, Unknown};
 use advent_lib::*;
 use advent_macros::FromRepr;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 
 #[parse_from(separated_list1(

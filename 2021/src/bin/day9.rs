@@ -1,12 +1,9 @@
-#![feature(test)]
-
 use advent_lib::{
     grid::{Grid, Location},
     iter_utils::{IteratorUtils, SumWith},
     parsing::single_digit,
     *,
 };
-use nom_parse_macros::parse_from;
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Copy)]
 #[parse_from(map(single_digit(), |d| d - b'0'))]

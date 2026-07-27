@@ -1,9 +1,5 @@
-#![feature(test)]
-#![allow(clippy::ptr_arg)]
-
 use advent_lib::geometry::point2;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use std::ops::RangeInclusive;
 
 type Point = advent_lib::geometry::Point<2, i64>;
@@ -41,7 +37,9 @@ impl Sensor {
         (self.sensor.x() - space)..=(self.sensor.x() + space)
     }
 
-    fn contains(&self, place: Point) -> bool { (self.sensor - place).euler() <= self.distance }
+    fn contains(&self, place: Point) -> bool {
+        (self.sensor - place).euler() <= self.distance
+    }
 }
 
 fn calculate_part1(sensors: &[Sensor]) -> i64 {

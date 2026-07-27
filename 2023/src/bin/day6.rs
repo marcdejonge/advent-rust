@@ -1,7 +1,4 @@
-#![feature(test)]
-
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[parse_from(
     map(
@@ -48,7 +45,9 @@ impl Race {
     }
 }
 
-fn calculate_part1(input: &Input) -> u64 { input.races.iter().map(Race::solve).product() }
+fn calculate_part1(input: &Input) -> u64 {
+    input.races.iter().map(Race::solve).product()
+}
 
 fn calculate_part2(input: &Input) -> u64 {
     input.races.iter().fold(Default::default(), Race::combine).solve()

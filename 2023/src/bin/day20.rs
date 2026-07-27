@@ -1,14 +1,11 @@
-#![feature(test)]
-
+use Module::*;
 use advent_lib::key::Key;
 use advent_lib::parsing::separated_lines1;
 use advent_lib::*;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 use num::integer::lcm;
 use std::collections::VecDeque;
 use std::fmt::{Display, Formatter};
-use Module::*;
 
 const BUTTON: Key = Key::fixed(b"button");
 const BROADCASTER: Key = Key::fixed(b"broadcaster");
@@ -31,7 +28,9 @@ struct Signal {
     is_high: bool,
 }
 
-fn signal(source: Key, target: Key, is_high: bool) -> Signal { Signal { source, target, is_high } }
+fn signal(source: Key, target: Key, is_high: bool) -> Signal {
+    Signal { source, target, is_high }
+}
 
 impl Display for Signal {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
@@ -105,22 +104,14 @@ enum Module {
         separated_list1(", ", Key::parse),
     ))]
     Broadcaster { name: Key, connections: Vec<Key> },
-    #[format(separated_pair(
-        preceded("%", Key::parse),
-        " -> ",
-        separated_list1(", ", Key::parse),
-    ))]
+    #[format(separated_pair(preceded("%", Key::parse), " -> ", separated_list1(", ", Key::parse),))]
     FlipFlop {
         name: Key,
         connections: Vec<Key>,
         #[derived(false)]
         state: bool,
     },
-    #[format(separated_pair(
-        preceded("&", Key::parse),
-        " -> ",
-        separated_list1(", ", Key::parse),
-    ))]
+    #[format(separated_pair(preceded("&", Key::parse), " -> ", separated_list1(", ", Key::parse),))]
     Conjunction {
         name: Key,
         connections: Vec<Key>,

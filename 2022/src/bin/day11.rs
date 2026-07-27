@@ -1,14 +1,14 @@
-#![feature(test)]
-#![allow(clippy::ptr_arg)]
-
 use advent_lib::iter_utils::IteratorUtils;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use std::cell::RefCell;
 
-fn calculate_part1(monkeys: &[Monkey]) -> u64 { calculate(monkeys, 20, 3) }
+fn calculate_part1(monkeys: &[Monkey]) -> u64 {
+    calculate(monkeys, 20, 3)
+}
 
-fn calculate_part2(monkeys: &[Monkey]) -> u64 { calculate(monkeys, 10000, 1) }
+fn calculate_part2(monkeys: &[Monkey]) -> u64 {
+    calculate(monkeys, 10000, 1)
+}
 
 #[parse_from]
 #[derive(Debug, Clone, Copy)]

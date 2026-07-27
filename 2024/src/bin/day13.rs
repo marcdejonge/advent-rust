@@ -1,9 +1,6 @@
-#![feature(test)]
-
-use advent_lib::geometry::{vector2, Vector};
+use advent_lib::geometry::{Vector, vector2};
 use advent_lib::parsing::separated_double_lines1;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 type Move = Vector<2, i64>;
 
@@ -46,7 +43,9 @@ impl Game {
     }
 }
 
-fn calculate_part1(input: &Input) -> i64 { input.games.iter().filter_map(Game::find_score).sum() }
+fn calculate_part1(input: &Input) -> i64 {
+    input.games.iter().filter_map(Game::find_score).sum()
+}
 
 fn calculate_part2(input: &Input) -> i64 {
     input

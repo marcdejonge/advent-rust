@@ -1,10 +1,7 @@
-#![feature(test)]
-
 use advent_lib::grid::{Grid, Location, Size};
 use advent_lib::iter_utils::IteratorUtils;
 use advent_lib::*;
 use itertools::Itertools;
-use nom_parse_macros::parse_from;
 use std::collections::HashMap;
 
 #[parse_from(Grid::parse)]
@@ -48,8 +45,12 @@ impl Field {
     }
 }
 
-fn calculate_part1(field: &Field) -> usize { field.count_dips([1]) }
-fn calculate_part2(field: &Field) -> usize { field.count_dips(0..) }
+fn calculate_part1(field: &Field) -> usize {
+    field.count_dips([1])
+}
+fn calculate_part2(field: &Field) -> usize {
+    field.count_dips(0..)
+}
 
 day_main!(Field);
 day_test!( 8, example1 => 14, 34 );

@@ -1,14 +1,11 @@
-#![feature(test)]
-
+use Block::*;
 use advent_lib::direction::Direction;
-use advent_lib::geometry::{vector2, Vector};
+use advent_lib::geometry::{Vector, vector2};
 use advent_lib::grid::{Grid, Location};
 use advent_lib::*;
 use advent_macros::FromRepr;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 use std::iter::successors;
-use Block::*;
 
 #[parse_from(Grid::parse)]
 struct Input {
@@ -74,8 +71,12 @@ impl Input {
     }
 }
 
-fn calculate_part1(input: &Input) -> usize { input.find_cheats(&generate_steps(2), 100) }
-fn calculate_part2(input: &Input) -> usize { input.find_cheats(&generate_steps(20), 100) }
+fn calculate_part1(input: &Input) -> usize {
+    input.find_cheats(&generate_steps(2), 100)
+}
+fn calculate_part2(input: &Input) -> usize {
+    input.find_cheats(&generate_steps(20), 100)
+}
 
 day_main!(Input);
 day_test!( 20, example1 => 0, 0 );

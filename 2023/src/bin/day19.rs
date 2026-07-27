@@ -1,11 +1,8 @@
-#![feature(test)]
-
 use CheckType::*;
 use advent_lib::key::Key;
 use advent_lib::parsing::{double_line_ending, in_braces, separated_lines1, separated_map1};
 use advent_lib::*;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 use std::ops::RangeInclusive;
 
 #[parse_from(

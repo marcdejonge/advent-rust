@@ -1,9 +1,6 @@
-#![feature(test)]
-
 use advent_lib::parsing::{double_line_ending, separated_array};
 use advent_lib::*;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 use smallvec::SmallVec;
 use std::fmt::Debug;
 
@@ -16,7 +13,9 @@ struct Program(SmallVec<[u8; 16]>);
 struct Register(u64);
 
 impl From<Program> for u64 {
-    fn from(value: Program) -> Self { value.0.iter().fold(0, |acc, &x| acc * 10 + x as u64) }
+    fn from(value: Program) -> Self {
+        value.0.iter().fold(0, |acc, &x| acc * 10 + x as u64)
+    }
 }
 
 impl From<&Program> for Machine {
@@ -54,13 +53,23 @@ impl Machine {
         }
     }
 
-    fn literal(&self) -> u64 { self.program.0[self.ip + 1] as u64 }
+    fn literal(&self) -> u64 {
+        self.program.0[self.ip + 1] as u64
+    }
 
-    fn operand(&self) -> Option<&u8> { self.program.0.get(self.ip) }
+    fn operand(&self) -> Option<&u8> {
+        self.program.0.get(self.ip)
+    }
 
-    fn a(&mut self) -> &mut u64 { &mut self.registers[0].0 }
-    fn b(&mut self) -> &mut u64 { &mut self.registers[1].0 }
-    fn c(&mut self) -> &mut u64 { &mut self.registers[2].0 }
+    fn a(&mut self) -> &mut u64 {
+        &mut self.registers[0].0
+    }
+    fn b(&mut self) -> &mut u64 {
+        &mut self.registers[1].0
+    }
+    fn c(&mut self) -> &mut u64 {
+        &mut self.registers[2].0
+    }
 
     fn execute_single_output(&mut self) -> Option<u8> {
         while let Some(&opcode) = self.operand() {
@@ -99,7 +108,9 @@ impl Machine {
     }
 }
 
-fn calculate_part1(start: &MachineStart) -> u64 { Machine::new(start).execute_program().into() }
+fn calculate_part1(start: &MachineStart) -> u64 {
+    Machine::new(start).execute_program().into()
+}
 
 /*
  * All the programs I've analyzed have the same pattern. It's a loop where B and C always

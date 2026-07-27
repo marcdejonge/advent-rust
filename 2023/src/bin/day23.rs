@@ -1,10 +1,4 @@
-#![feature(test)]
-
-use fxhash::{FxHashMap, FxHashSet};
-use nom_parse_macros::parse_from;
-use petgraph::algo::all_simple_paths;
-use petgraph::prelude::*;
-
+use crate::Cell::*;
 use advent_lib::direction::Direction;
 use advent_lib::direction::Direction::*;
 use advent_lib::geometry::Point;
@@ -12,8 +6,10 @@ use advent_lib::grid::Grid;
 use advent_lib::iter_utils::IteratorUtils;
 use advent_lib::*;
 use advent_macros::FromRepr;
-
-use crate::Cell::*;
+use fxhash::{FxHashMap, FxHashSet};
+use nom_parse_macros::parse_from;
+use petgraph::algo::all_simple_paths;
+use petgraph::prelude::*;
 
 #[parse_from(Grid::parse)]
 struct Input {

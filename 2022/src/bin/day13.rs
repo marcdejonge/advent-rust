@@ -1,13 +1,4 @@
-#![feature(test)]
-
-use advent_lib::parsing::single;
 use advent_lib::*;
-use nom::combinator::map;
-use nom::error::ParseError;
-use nom::multi::separated_list0;
-use nom::{AsBytes, IResult};
-use nom::{AsChar, Parser};
-use nom_parse_macros::parse_from;
 use std::cmp::Ordering;
 
 fn calculate_part1(input: &Input) -> usize {
@@ -18,11 +9,7 @@ fn calculate_part1(input: &Input) -> usize {
         .enumerate()
         .filter_map(
             |(ix, packets)| {
-                if packets[0] < packets[1] {
-                    Some(ix + 1)
-                } else {
-                    None
-                }
+                if packets[0] < packets[1] { Some(ix + 1) } else { None }
             },
         )
         .sum()
@@ -38,42 +25,36 @@ fn calculate_part2(input: &Input) -> usize {
     start_ix * end_ix
 }
 
-#[parse_from(separated_list1(many1(line_ending), parse_packet))]
+#[parse_from(separated_list1(many1(line_ending), ()))]
 struct Input {
     packets: Vec<Packet>,
 }
 
 #[derive(Debug, Clone, Eq)]
+#[parse_from]
 enum Packet {
+    #[format(delimited("[", separated_list0(",", ()), "]"))]
     List(Vec<Packet>),
+    #[format(u32)]
     Single(u32),
 }
 
-fn parse_packet<I, E>(input: I) -> IResult<I, Packet, E>
-where
-    E: ParseError<I>,
-    I: AsBytes + nom::Input,
-    <I as nom::Input>::Item: AsChar + Copy,
-{
-    if let Ok((rest, _)) = single::<I, E>(b'[').parse(input.clone()) {
-        let (rest, packets) = separated_list0(single(b','), parse_packet::<I, E>).parse(rest)?;
-        let (rest, _) = single(b']').parse(rest)?;
-        Ok((rest, Packet::List(packets)))
-    } else {
-        map(nom::character::complete::u32, Packet::Single).parse(input)
+impl From<u32> for Packet {
+    fn from(value: u32) -> Self {
+        Packet::Single(value)
     }
 }
 
-impl From<u32> for Packet {
-    fn from(value: u32) -> Self { Packet::Single(value) }
-}
-
 impl PartialEq for Packet {
-    fn eq(&self, other: &Self) -> bool { self.cmp(other) == Ordering::Equal }
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
 }
 
 impl PartialOrd for Packet {
-    fn partial_cmp(&self, other: &Self) -> Option<Ordering> { Some(self.cmp(other)) }
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 impl Ord for Packet {

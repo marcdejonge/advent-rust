@@ -1,7 +1,4 @@
-#![feature(test)]
-
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use std::hash::Hasher;
 
 #[parse_from(separated_list1(",", {}))]
@@ -22,7 +19,9 @@ struct ShortHasher {
 }
 
 impl Hasher for ShortHasher {
-    fn finish(&self) -> u64 { self.curr }
+    fn finish(&self) -> u64 {
+        self.curr
+    }
 
     fn write(&mut self, bytes: &[u8]) {
         for b in bytes {
@@ -57,7 +56,9 @@ impl ShortHasher {
     }
 }
 
-fn calculate_part1(input: &Input) -> u64 { input.words.iter().map(ShortHasher::hash_op).sum() }
+fn calculate_part1(input: &Input) -> u64 {
+    input.words.iter().map(ShortHasher::hash_op).sum()
+}
 
 fn calculate_part2(input: &Input) -> u64 {
     const VEC: Vec<(&[u8], u64)> = Vec::new();

@@ -1,12 +1,7 @@
-#![feature(test)]
-
-extern crate core;
-
+use Direction::*;
 use advent_lib::direction::*;
 use advent_lib::rgb::*;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
-use Direction::*;
 
 #[parse_from(
     separated_list1(
@@ -65,9 +60,13 @@ fn calculate_area(lines: &[DigCommand]) -> i64 {
     area.abs()
 }
 
-fn calculate_part1(input: &Input) -> i64 { calculate_area(&dig_command_1(input)) }
+fn calculate_part1(input: &Input) -> i64 {
+    calculate_area(&dig_command_1(input))
+}
 
-fn calculate_part2(input: &Input) -> i64 { calculate_area(&dig_command_2(input)) }
+fn calculate_part2(input: &Input) -> i64 {
+    calculate_area(&dig_command_2(input))
+}
 
 day_main!(Input);
 day_test!( 18, example => 62, 952408144115 );

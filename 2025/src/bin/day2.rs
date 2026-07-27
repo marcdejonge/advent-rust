@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::*;
 use fxhash::FxHashSet;
 use nom_parse_macros::parse_from;
@@ -10,7 +8,9 @@ struct Input {
     ranges: Vec<(u64, u64)>,
 }
 
-fn decimal_digits(nr: u64) -> usize { nr.ilog10() as usize + 1 }
+fn decimal_digits(nr: u64) -> usize {
+    nr.ilog10() as usize + 1
+}
 
 fn overlap_finder(
     block_count: usize,

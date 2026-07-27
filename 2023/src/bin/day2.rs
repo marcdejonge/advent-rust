@@ -1,7 +1,4 @@
-#![feature(test)]
-
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use std::cmp::max;
 
 #[parse_from(separated_pair(preceded("Game ", u64), ": ", separated_list1("; ", Draw::parse)))]
@@ -34,11 +31,21 @@ struct Draw {
 }
 
 impl Draw {
-    fn empty() -> Self { Draw { red: 0, green: 0, blue: 0 } }
-    fn power(&self) -> u64 { self.red * self.green * self.blue }
-    fn red(count: u64) -> Self { Draw { red: count, green: 0, blue: 0 } }
-    fn green(count: u64) -> Self { Draw { red: 0, green: count, blue: 0 } }
-    fn blue(count: u64) -> Self { Draw { red: 0, green: 0, blue: count } }
+    fn empty() -> Self {
+        Draw { red: 0, green: 0, blue: 0 }
+    }
+    fn power(&self) -> u64 {
+        self.red * self.green * self.blue
+    }
+    fn red(count: u64) -> Self {
+        Draw { red: count, green: 0, blue: 0 }
+    }
+    fn green(count: u64) -> Self {
+        Draw { red: 0, green: count, blue: 0 }
+    }
+    fn blue(count: u64) -> Self {
+        Draw { red: 0, green: 0, blue: count }
+    }
 }
 
 fn calculate_part1(games: &[Game]) -> u64 {

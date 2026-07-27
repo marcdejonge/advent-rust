@@ -1,8 +1,5 @@
-#![feature(test)]
-
 use advent_lib::grid::{Grid, Location};
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 
 #[parse_from(map({}, |grid: Grid<char>| {

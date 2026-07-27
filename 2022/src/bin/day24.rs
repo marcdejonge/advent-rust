@@ -1,18 +1,14 @@
-#![feature(test)]
-
-use std::iter::successors;
-
 use advent_lib::{
     builder::with_default,
     direction::Direction::{self, *},
     geometry::point2,
     grid::{Grid, Location},
     math::greatest_common_divisor,
-    search::{a_star_search, SearchGraph, SearchGraphWithGoal},
+    search::{SearchGraph, SearchGraphWithGoal, a_star_search},
     *,
 };
 use advent_macros::FromRepr;
-use nom_parse_macros::parse_from;
+use std::iter::successors;
 
 #[repr(u8)]
 #[derive(FromRepr, Default, Copy, Clone)]
@@ -32,9 +28,13 @@ struct Storm(u8);
 impl Storm {
     const EMPTY: Storm = Storm(0);
 
-    fn set_blow(&mut self, dir: Direction) { self.0 |= 1 << usize::from(dir) }
+    fn set_blow(&mut self, dir: Direction) {
+        self.0 |= 1 << usize::from(dir)
+    }
 
-    fn get_blow(&self, dir: Direction) -> bool { self.0 & (1 << usize::from(dir)) != 0 }
+    fn get_blow(&self, dir: Direction) -> bool {
+        self.0 & (1 << usize::from(dir)) != 0
+    }
 }
 
 impl From<InputBlock> for Storm {
@@ -94,7 +94,9 @@ impl StormTimeline {
         result
     }
 
-    fn get(&self, time: usize) -> &Grid<Storm> { self.grids.get(time % self.grids.len()).unwrap() }
+    fn get(&self, time: usize) -> &Grid<Storm> {
+        self.grids.get(time % self.grids.len()).unwrap()
+    }
     fn graph_to_start<'a>(&'a self) -> StormGraph<'a> {
         StormGraph { timeline: self, goal: self.start }
     }
@@ -130,11 +132,17 @@ impl SearchGraph for StormGraph<'_> {
 }
 
 impl SearchGraphWithGoal for StormGraph<'_> {
-    fn is_goal(&self, (loc, _): Self::Node) -> bool { loc == self.goal }
-    fn heuristic(&self, (loc, _): Self::Node) -> Self::Score { (self.goal - loc).euler() }
+    fn is_goal(&self, (loc, _): Self::Node) -> bool {
+        loc == self.goal
+    }
+    fn heuristic(&self, (loc, _): Self::Node) -> Self::Score {
+        (self.goal - loc).euler()
+    }
 }
 
-fn last_time(steps: Option<Vec<(Location, usize)>>) -> usize { steps.unwrap()[0].1 }
+fn last_time(steps: Option<Vec<(Location, usize)>>) -> usize {
+    steps.unwrap()[0].1
+}
 
 fn calculate_part1(tl: &StormTimeline) -> usize {
     last_time(a_star_search(&tl.graph_to_end(), (tl.start, 0)))

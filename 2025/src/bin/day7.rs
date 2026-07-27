@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::{direction::Direction::*, grid::*, iter_utils::CountIf, *};
 use advent_macros::FromRepr;
 
@@ -15,7 +13,9 @@ enum Field {
 struct Memoize(Grid<usize>);
 
 impl Memoize {
-    fn new(grid: &Grid<Field>) -> Self { Self(grid.map(|_| usize::MAX)) }
+    fn new(grid: &Grid<Field>) -> Self {
+        Self(grid.map(|_| usize::MAX))
+    }
 
     fn split_count_from_start(&mut self, grid: &Grid<Field>) -> usize {
         self.split_count(grid, grid.find(|field| *field == Field::Start).unwrap())

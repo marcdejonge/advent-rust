@@ -1,5 +1,3 @@
-#![feature(test)]
-
 use advent_lib::{parsing::double_line_ending, *};
 use nom_parse_macros::parse_from;
 use std::cmp::Ordering::*;

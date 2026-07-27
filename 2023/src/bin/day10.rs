@@ -1,11 +1,7 @@
-#![feature(test)]
-
-extern crate core;
-
 use crate::PipeCell::*;
 use advent_lib::direction::Direction;
 use advent_lib::direction::Direction::*;
-use advent_lib::geometry::{point2, Point};
+use advent_lib::geometry::{Point, point2};
 use advent_lib::grid::Grid;
 use advent_lib::*;
 use advent_macros::FromRepr;

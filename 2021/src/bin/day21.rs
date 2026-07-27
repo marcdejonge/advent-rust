@@ -1,8 +1,5 @@
-#![feature(test)]
-
 use advent_lib::*;
 use fxhash::FxHashMap;
-use nom_parse_macros::parse_from;
 
 #[parse_from(match "Player 1 starting position: {}\nPlayer 2 starting position: {}")]
 struct Input {

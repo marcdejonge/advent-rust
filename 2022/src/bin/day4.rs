@@ -1,9 +1,5 @@
-#![feature(test)]
-#![allow(clippy::ptr_arg)]
-
 use advent_lib::parsing::parsable_pair;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[parse_from(parsable_pair("-"))]
 struct Range {
@@ -15,8 +11,12 @@ struct Range {
 struct RangePair(Range, Range);
 
 impl Range {
-    fn contains(&self, value: u32) -> bool { value >= self.from && value <= self.to }
-    fn wraps(&self, other: &Range) -> bool { self.from <= other.from && self.to >= other.to }
+    fn contains(&self, value: u32) -> bool {
+        value >= self.from && value <= self.to
+    }
+    fn wraps(&self, other: &Range) -> bool {
+        self.from <= other.from && self.to >= other.to
+    }
 }
 
 fn calculate_part1(range_pair: &[RangePair]) -> usize {

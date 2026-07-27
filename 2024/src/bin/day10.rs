@@ -1,11 +1,8 @@
-#![feature(test)]
-
 use advent_lib::direction::Direction;
 use advent_lib::grid::Location;
 use advent_lib::parsing::single_digit;
 use advent_lib::*;
 use fxhash::FxHashSet;
-use nom_parse_macros::parse_from;
 use rayon::prelude::*;
 
 #[parse_from(single_digit())]
@@ -18,7 +15,9 @@ const TOP: Height = Height(b'9');
 type Grid = advent_lib::grid::Grid<Height>;
 
 impl Height {
-    fn next(&self) -> Height { Height(self.0 + 1) }
+    fn next(&self) -> Height {
+        Height(self.0 + 1)
+    }
 }
 
 fn find_unique_trail_locations(grid: &Grid, location: Location, endings: &mut FxHashSet<Location>) {

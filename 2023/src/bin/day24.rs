@@ -1,11 +1,8 @@
-#![feature(test)]
-
-use advent_lib::geometry::{point2, BoundingBox, Point, Vector};
+use advent_lib::geometry::{BoundingBox, Point, Vector, point2};
 use advent_lib::iter_utils::IteratorUtils;
 use advent_lib::parsing::parsable_pair;
 use advent_lib::parsing::separated_lines1;
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 use num::Integer;
 use std::fmt::{Debug, Formatter};
 

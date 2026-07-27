@@ -1,14 +1,9 @@
-#![feature(test)]
-#![feature(iter_array_chunks)]
-#![feature(iter_collect_into)]
-
 use advent_lib::direction::Direction;
 use advent_lib::geometry::Point;
 use advent_lib::grid::Grid;
 use advent_lib::*;
 use advent_macros::FromRepr;
 use fxhash::FxHashSet;
-use nom_parse_macros::parse_from;
 
 #[parse_from(map({}, |mut grid: Grid<Space>| {
     let start = grid.find(|&space| space == Space::Start).expect("Could not find starting location");
@@ -25,7 +20,9 @@ impl Input {
         let repeat = self.grid.width() as usize; // Assume that the pattern repeats for the size of the grid
         let first = steps % repeat; // The steps are out of sync, so we skip the offset
         if first != self.start.x() as usize && first != self.start.y() as usize {
-            panic!("This solution only works if the offset of the start is similar to the mod of the repeat")
+            panic!(
+                "This solution only works if the offset of the start is similar to the mod of the repeat"
+            )
         }
         let iterations = steps / repeat;
 
@@ -123,9 +120,13 @@ impl Iterator for ExploreIterator<'_> {
     }
 }
 
-fn calculate_part1(input: &Input) -> usize { input.into_iter().within_bounds().nth(64).unwrap() }
+fn calculate_part1(input: &Input) -> usize {
+    input.into_iter().within_bounds().nth(64).unwrap()
+}
 
-fn calculate_part2(input: &Input) -> usize { input.calculate_far(26_501_365) }
+fn calculate_part2(input: &Input) -> usize {
+    input.calculate_far(26_501_365)
+}
 
 day_main!(Input);
 day_test!( 21, example => 42 );

@@ -1,8 +1,5 @@
-#![feature(test)]
-
 use advent_lib::*;
 use fxhash::FxHashSet;
-use nom_parse_macros::parse_from;
 
 #[parse_from(())]
 struct Input {
@@ -19,7 +16,9 @@ impl Rucksack {
         (left.iter().copied().collect(), right.to_vec())
     }
 
-    fn as_set(&self) -> FxHashSet<u32> { self.0.iter().copied().collect() }
+    fn as_set(&self) -> FxHashSet<u32> {
+        self.0.iter().copied().collect()
+    }
 }
 
 fn get_priority(b: u8) -> u32 {

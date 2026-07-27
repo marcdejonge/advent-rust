@@ -1,8 +1,6 @@
-#![feature(test)]
-
 use advent_lib::{parsing::hex8, *};
 use bitstream_io::{BigEndian, BitRead, BitReader};
-use nom::{error::ErrorKind, multi::many1, Parser};
+use nom::{Parser, error::ErrorKind, multi::many1};
 use nom_parse_trait::ParseFrom;
 use std::io::Error as IOError;
 
