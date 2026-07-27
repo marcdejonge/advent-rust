@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 advent-macros = { path = "../macros" }
 bit-vec = "0.10"
+clap = { version = "4.6", features = ["derive"] }
 fxhash = "0.2"
 image = "0.25.8"
 itertools = "0.15"

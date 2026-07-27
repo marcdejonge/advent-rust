@@ -1,4 +1,4 @@
-use advent_lib::{day_main_half, day_test};
+use advent_lib::*;
 use nom::bytes::take_while;
 use nom::combinator::map;
 use nom::{IResult, Parser};
@@ -56,7 +56,7 @@ fn calculate_part1(numbers: &[SnafuNumber]) -> String {
     SnafuNumber(numbers.iter().fold(0, |curr, next| curr + next.0)).to_string()
 }
 
-day_main_half!(Vec<SnafuNumber>);
+day_main!(Vec<SnafuNumber> 1);
 
 day_test!( 25, example => "2=-1=0".to_string() );
 day_test!( 25 => "2-2=12=1-=-1=000=222".to_string() );

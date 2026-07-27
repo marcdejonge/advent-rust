@@ -3,8 +3,9 @@ use memmap2::Mmap;
 use nom_parse_trait::ParseFrom;
 use num_format::{Locale, ToFormattedString};
 use std::env;
-use std::path::Path;
-use std::time::Instant;
+use std::fs::File;
+use std::path::PathBuf;
+use std::time::{Duration, Instant};
 
 const FORMAT: Locale = Locale::en;
 
@@ -12,21 +13,21 @@ pub fn format_time(instant: Instant) -> String {
     instant.elapsed().as_micros().to_formatted_string(&FORMAT)
 }
 
-pub fn parse_input<Input>() -> Input
+pub fn parse_input<Input>(input_file: Option<&PathBuf>) -> Input
 where
     Input: for<'a> ParseFrom<&'a [u8]>,
 {
-    let args: Vec<_> = env::args().collect();
-    let file_name = args.get(1).map(String::to_owned).unwrap_or_else(|| {
-        let exec_path =
-            Path::new(args.first().expect("Expected at least the name of the executable"));
-        let file_name = exec_path.file_name().expect("Executable file can't be decoded");
-        format!(
-            "input/{}.txt",
-            file_name.to_str().expect("Invalid file name")
-        )
-    });
-    let file = std::fs::File::open(file_name).expect("Could not open input file");
+    let file = input_file
+        .map(File::open)
+        .unwrap_or_else(|| {
+            let exec_path =
+                env::current_exe().expect("Expected at least the name of the executable");
+            File::open(format!(
+                "input/{}.txt",
+                exec_path.file_prefix().expect("No file name for the executable").display()
+            ))
+        })
+        .expect("Could not open input file");
     let contents = unsafe { Mmap::map(&file).expect("Could not read input file") };
 
     println!("Executing");
@@ -42,64 +43,57 @@ where
     input
 }
 
-#[allow(clippy::crate_in_macro_def)] // This is the whole point, to use the call-site's crate
-#[macro_export]
-macro_rules! day_main_half {
-    ($type:ty) => {
-        type ParsedInput = $type;
+/// Arguments for the day's solution
+#[derive(clap::Parser)]
+#[command(version, about, long_about = "")]
+pub struct ProgramArguments {
+    /// Benchmark the solution
+    #[arg(short, long, default_value_t = false)]
+    pub benchmark: bool,
 
-        fn main() {
-            let before = std::time::Instant::now();
-            let input: ParsedInput = advent_lib::day::parse_input();
-
-            let part1_start = std::time::Instant::now();
-            let part1_output = crate::calculate_part1(&input);
-            println!(
-                " ├── Part 1 calculated \x1b[3min {}µs\x1b[0m: \x1b[1m{}\x1b[0m",
-                advent_lib::day::format_time(part1_start),
-                part1_output
-            );
-
-            println!(
-                " └── Total time: \x1b[3m{}µs\x1b[0m",
-                advent_lib::day::format_time(before)
-            );
-            println!();
-        }
-    };
+    /// Input file
+    pub input: Option<PathBuf>,
 }
 
-#[allow(clippy::crate_in_macro_def)] // This is the whole point, to use the call-site's crate
-#[macro_export]
-macro_rules! day_main {
-    ($type:ty) => {
-        type ParsedInput = $type;
+pub fn day_benchmark<F>(name: &str, f: F)
+where
+    F: Fn(),
+{
+    println!(" ├── Benchmarking {}...", name);
+    run_for(4, Duration::from_millis(250), 100, &f);
+    let mut times = run_for(12, Duration::from_secs(4), 100_000, &f);
 
-        fn main() {
-            let before = std::time::Instant::now();
-            let input: ParsedInput = advent_lib::day::parse_input();
+    // Average time over middle iterations, excluding the first and last iterations
+    times.sort();
+    let skip = times.len() / 12;
+    let counting_times = &times[skip..times.len() - skip];
+    let average_time = counting_times.iter().sum::<Duration>() / counting_times.len() as u32;
 
-            let part1_start = std::time::Instant::now();
-            let part1_output = crate::calculate_part1(&input);
-            println!(
-                " ├── Part 1 calculated \x1b[3min {}µs\x1b[0m: \x1b[1m{}\x1b[0m",
-                advent_lib::day::format_time(part1_start),
-                part1_output
-            );
+    println!(
+        " │    └── average time: {}µs ({}µs..{}µs, {} executions)",
+        average_time.as_micros().to_formatted_string(&FORMAT),
+        counting_times[0].as_micros().to_formatted_string(&FORMAT),
+        counting_times[counting_times.len() - 1]
+            .as_micros()
+            .to_formatted_string(&FORMAT),
+        times.len(),
+    );
+}
 
-            let part2_start = std::time::Instant::now();
-            let part2_output = crate::calculate_part2(&input);
-            println!(
-                " ├── Part 2 calculated \x1b[3min {}µs\x1b[0m: \x1b[1m{}\x1b[0m",
-                advent_lib::day::format_time(part2_start),
-                part2_output
-            );
+fn run_for<F>(min_times: usize, min_duration: Duration, max_times: usize, f: F) -> Vec<Duration>
+where
+    F: Fn(),
+{
+    let mut times: Vec<Duration> = Vec::with_capacity(max_times);
+    let mut total_duration = Duration::default();
 
-            println!(
-                " └── Total time: \x1b[3m{}µs\x1b[0m",
-                advent_lib::day::format_time(before)
-            );
-            println!();
-        }
-    };
+    while times.len() < min_times || (times.len() < max_times && total_duration < min_duration) {
+        let start_time = Instant::now();
+        f();
+        let elapsed = start_time.elapsed();
+        total_duration += elapsed;
+        times.push(elapsed);
+    }
+
+    times
 }

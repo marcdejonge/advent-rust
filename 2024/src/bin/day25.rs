@@ -42,6 +42,6 @@ fn calculate_part1(input: &LocksAndKeys) -> usize {
         .count()
 }
 
-day_main_half!(LocksAndKeys);
+day_main!(LocksAndKeys 1);
 day_test!( 25, example1 => 3 );
 day_test!( 25 => 3021 );

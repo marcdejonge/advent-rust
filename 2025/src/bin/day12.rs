@@ -41,7 +41,7 @@ fn calculate_part1(input: &Input) -> usize {
         .count()
 }
 
-day_main_half!(Input);
+day_main!(Input 1);
 
 day_test!( 12, example => 2 );
 day_test!( 12 => 510 );

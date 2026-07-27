@@ -81,6 +81,6 @@ fn calculate_part1(input: &Input) -> usize {
         .expect("A result could not be found")
 }
 
-day_main_half!(Input);
+day_main!(Input 1);
 day_test!( 25, example => 54 );
 day_test!( 25 => 571753 );

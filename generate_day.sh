@@ -45,10 +45,7 @@ touch "${YEAR}/input/day${DAY_NUM}.txt"
 touch "${YEAR}/input/day${DAY_NUM}_example.txt"
 
 cat <<EOF > "${YEAR}/src/bin/day${DAY_NUM}.rs"
-#![feature(test)]
-
 use advent_lib::*;
-use nom_parse_macros::parse_from;
 
 #[parse_from]
 struct Input {
