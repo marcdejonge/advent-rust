@@ -118,19 +118,33 @@ impl<T> Grid<T> {
         }
     }
 
-    pub fn height(&self) -> i32 { self.size.y() }
+    pub fn height(&self) -> i32 {
+        self.size.y()
+    }
 
-    pub fn width(&self) -> i32 { self.size.x() }
+    pub fn width(&self) -> i32 {
+        self.size.x()
+    }
 
-    pub fn size(&self) -> Vector<2, i32> { self.size }
+    pub fn size(&self) -> Vector<2, i32> {
+        self.size
+    }
 
-    pub fn len(&self) -> usize { self.items.len() }
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
 
-    pub fn is_empty(&self) -> bool { self.items.is_empty() }
+    pub fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
 
-    pub fn x_range(&self) -> Range<i32> { 0..self.size.x() }
+    pub fn x_range(&self) -> Range<i32> {
+        0..self.size.x()
+    }
 
-    pub fn y_range(&self) -> Range<i32> { 0..self.size.y() }
+    pub fn y_range(&self) -> Range<i32> {
+        0..self.size.y()
+    }
 
     pub fn is_valid_location(&self, location: &Location) -> bool {
         self.x_range().contains(&location.x()) && self.y_range().contains(&location.y())
@@ -227,14 +241,18 @@ impl<T> Grid<T> {
         self.entries().filter(move |(_, field)| predicate(*field)).map(|(loc, _)| loc)
     }
 
-    pub fn entries(&self) -> Indexed<Iter<'_, T>> { Indexed::new(self.items.iter(), self.width()) }
+    pub fn entries(&self) -> Indexed<Iter<'_, T>> {
+        Indexed::new(self.items.iter(), self.width())
+    }
 
     pub fn entries_mut(&mut self) -> Indexed<IterMut<'_, T>> {
         let width = self.width();
         Indexed::new(self.items.iter_mut(), width)
     }
 
-    pub fn values(&self) -> impl Iterator<Item = &T> { self.items.iter() }
+    pub fn values(&self) -> impl Iterator<Item = &T> {
+        self.items.iter()
+    }
 
     pub fn map<U, F>(&self, function: F) -> Grid<U>
     where
@@ -539,11 +557,15 @@ impl<T: Copy + Into<char>> Debug for Grid<T> {
 impl<T> Index<Location> for Grid<T> {
     type Output = T;
 
-    fn index(&self, index: Location) -> &Self::Output { self.get(index).unwrap() }
+    fn index(&self, index: Location) -> &Self::Output {
+        self.get(index).unwrap()
+    }
 }
 
 impl<T> IndexMut<Location> for Grid<T> {
-    fn index_mut(&mut self, index: Location) -> &mut Self::Output { self.get_mut(index).unwrap() }
+    fn index_mut(&mut self, index: Location) -> &mut Self::Output {
+        self.get_mut(index).unwrap()
+    }
 }
 
 pub enum LineIterator<'a, T> {
@@ -663,7 +685,9 @@ impl<'a, T> IntoIterator for &'a Grid<T> {
 
     type IntoIter = Indexed<Iter<'a, T>>;
 
-    fn into_iter(self) -> Self::IntoIter { self.entries() }
+    fn into_iter(self) -> Self::IntoIter {
+        self.entries()
+    }
 }
 
 #[cfg(test)]
@@ -739,7 +763,9 @@ pub struct Indexed<I> {
 }
 
 impl<I> Indexed<I> {
-    fn new(iter: I, width: i32) -> Indexed<I> { Indexed { iter, x: 0, y: 0, width } }
+    fn new(iter: I, width: i32) -> Indexed<I> {
+        Indexed { iter, x: 0, y: 0, width }
+    }
 }
 
 impl<I> Iterator for Indexed<I>
@@ -761,7 +787,9 @@ where
     }
 
     #[inline]
-    fn size_hint(&self) -> (usize, Option<usize>) { self.iter.size_hint() }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.iter.size_hint()
+    }
 }
 
 pub struct GridGraph<'a, T, FS, FH> {
@@ -780,7 +808,7 @@ where
     type Node = Location;
     type Score = S;
 
-    fn neighbours(&self, current_loc: Location) -> impl Iterator<Item = (Location, S)> {
+    fn neighbours(&self, current_loc: Location) -> impl IntoIterator<Item = (Location, S)> {
         let current_val = self.grid.get(current_loc).unwrap();
         self.grid.direct_neighbours(current_loc).flat_map(move |(dir, val)| {
             let next_loc = current_loc + dir;
@@ -788,7 +816,9 @@ where
         })
     }
 
-    fn expected_state_size(&self) -> usize { (self.grid.width() * self.grid.height()) as usize }
+    fn expected_state_size(&self) -> usize {
+        (self.grid.width() * self.grid.height()) as usize
+    }
 }
 
 impl<'a, T, S, FS, FH> crate::search::SearchGraphWithGoal for GridGraph<'a, T, FS, FH>
@@ -797,7 +827,11 @@ where
     S: Copy + Default + Eq + Add<S, Output = S> + Ord,
     FH: Fn(Vector<2, i32>) -> S,
 {
-    fn is_goal(&self, curr: Location) -> bool { curr == self.goal }
+    fn is_goal(&self, curr: Location) -> bool {
+        curr == self.goal
+    }
 
-    fn heuristic(&self, curr: Location) -> Self::Score { (self.heuristic_score)(self.goal - curr) }
+    fn heuristic(&self, curr: Location) -> Self::Score {
+        (self.heuristic_score)(self.goal - curr)
+    }
 }

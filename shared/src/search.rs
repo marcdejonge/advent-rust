@@ -10,28 +10,34 @@ pub trait SearchGraph {
     type Node: Copy + PartialEq + Eq + Hash;
     type Score: Copy + Default + Eq + Add<Self::Score, Output = Self::Score> + Ord;
 
-    fn neighbours(&self, node: Self::Node) -> impl Iterator<Item = (Self::Node, Self::Score)>;
+    fn neighbours(&self, node: Self::Node) -> impl IntoIterator<Item = (Self::Node, Self::Score)>;
 
-    fn expected_state_size(&self) -> usize { 1000 }
+    fn expected_state_size(&self) -> usize {
+        1000
+    }
 }
 
 pub trait SearchGraphWithGoal: SearchGraph {
     fn is_goal(&self, node: Self::Node) -> bool;
 
-    fn heuristic(&self, _node: Self::Node) -> Self::Score { Default::default() }
+    fn heuristic(&self, _node: Self::Node) -> Self::Score {
+        Default::default()
+    }
 }
 
 fn reconstruct_path<N, H: BuildHasher, S>(
     end_node: N,
+    end_score: S,
     current_status: HashMap<N, (S, Option<N>), H>,
-) -> Vec<N>
+) -> Vec<(N, S)>
 where
     N: Copy + Eq + Hash,
+    S: Copy,
 {
-    let mut path = vec![end_node];
+    let mut path = vec![(end_node, end_score)];
     let mut curr = end_node;
-    while let &(_, Some(next)) = current_status.get(&curr).unwrap() {
-        path.push(next);
+    while let &(score, Some(next)) = current_status.get(&curr).unwrap() {
+        path.push((next, score));
         curr = next;
     }
 
@@ -41,19 +47,19 @@ where
 pub fn a_star_search<G: SearchGraphWithGoal>(
     graph: &G,
     start_node: G::Node,
-) -> Option<Vec<G::Node>> {
+) -> Option<Vec<(G::Node, G::Score)>> {
     let mut current_states =
         HashMap::with_capacity_and_hasher(graph.expected_state_size(), FxBuildHasher::default());
     current_states.insert(start_node, (G::Score::default(), None)); // the value is the score + where the node came from
     let mut open_set = PriorityQueue::with_capacity_and_hasher(
-        graph.expected_state_size(),
+        graph.expected_state_size().isqrt(),
         FxBuildHasher::default(),
     );
     open_set.push(start_node, Reverse(G::Score::default())); // open_set uses the f_score as priority
 
-    while let Some((node, _)) = open_set.pop() {
+    while let Some((node, Reverse(score))) = open_set.pop() {
         if graph.is_goal(node) {
-            return Some(reconstruct_path(node, current_states));
+            return Some(reconstruct_path(node, score, current_states));
         }
 
         let &(node_g_score, _) = current_states.get(&node).unwrap();

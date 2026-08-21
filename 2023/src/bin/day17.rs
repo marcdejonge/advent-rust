@@ -1,5 +1,4 @@
 use advent_lib::direction::Direction;
-use advent_lib::direction::Direction::*;
 use advent_lib::geometry::{Point, point2};
 use advent_lib::grid::Grid;
 use advent_lib::parsing::single_digit;
@@ -20,74 +19,93 @@ impl Target<'_> {
         point2(self.grid.width() - 1, self.grid.height() - 1)
     }
 
-    fn calc_path_cost(&self, path: &[(Point<2, i32>, Direction, i32)]) -> usize {
+    fn calc_path_cost(&self, path: &[(Person, i32)]) -> usize {
         path.iter()
             .filter_map(
-                |(loc, _, _)| if loc.x() == 0 && loc.y() == 0 { None } else { self.grid.get(*loc) },
+                |(Person { loc, .. }, _)| {
+                    if loc.x() == 0 && loc.y() == 0 { None } else { self.grid.get(*loc) }
+                },
             )
             .map(|b| b.0 as usize)
             .sum()
     }
 }
 
+#[derive(Debug, PartialEq, Eq, Clone, Copy, Hash)]
+struct Person {
+    loc: Point<2, i32>,
+    dir: Direction,
+    straight_steps: i32,
+}
+
+impl Person {
+    const START: Self = Self { loc: point2(0, 0), dir: Direction::East, straight_steps: 0 };
+
+    fn turn(&self, dir: Direction) -> Person {
+        Person { loc: self.loc + dir.as_vec(), dir, straight_steps: 1 }
+    }
+
+    fn straight_step(&self) -> Person {
+        Person {
+            loc: self.loc + self.dir.as_vec(),
+            dir: self.dir,
+            straight_steps: self.straight_steps + 1,
+        }
+    }
+}
+
 impl SearchGraph for Target<'_> {
-    // Location plus number of straight steps we took
-    type Node = (Point<2, i32>, Direction, i32);
+    type Node = Person;
     type Score = i32;
 
     fn neighbours(
         &self,
-        (curr_loc, curr_dir, straight_steps): Self::Node,
-    ) -> impl Iterator<Item = (Self::Node, Self::Score)> {
+        person: Self::Node,
+    ) -> impl IntoIterator<Item = (Self::Node, Self::Score)> {
         let mut neighbours = Vec::with_capacity(3);
 
-        if straight_steps >= self.min_steps || straight_steps == 0 {
-            let left = curr_dir.turn_left();
-            let left_loc = curr_loc + left.as_vec();
-            let left_cell = self.grid.get(left_loc);
-            if let Some(cell) = left_cell {
-                neighbours.push(((left_loc, left, 1), cell.0 as i32));
+        if person.straight_steps >= self.min_steps || person.straight_steps == 0 {
+            let left_person = person.turn(person.dir.turn_left());
+            if let Some(cell) = self.grid.get(left_person.loc) {
+                neighbours.push((left_person, cell.0 as i32));
             }
 
-            let right = curr_dir.turn_right();
-            let right_loc = curr_loc + right.as_vec();
-            let right_cell = self.grid.get(right_loc);
-            if let Some(cell) = right_cell {
-                neighbours.push(((right_loc, right, 1), cell.0 as i32));
+            let right_person = person.turn(person.dir.turn_right());
+            if let Some(cell) = self.grid.get(right_person.loc) {
+                neighbours.push((right_person, cell.0 as i32));
             }
         }
 
-        if straight_steps < self.max_steps {
-            let straight_loc = curr_loc + curr_dir.as_vec();
-            let straight_cell = self.grid.get(straight_loc);
-            if let Some(cell) = straight_cell {
-                neighbours.push(((straight_loc, curr_dir, straight_steps + 1), cell.0 as i32));
+        if person.straight_steps < self.max_steps {
+            let straight_person = person.straight_step();
+            if let Some(cell) = self.grid.get(straight_person.loc) {
+                neighbours.push((straight_person, cell.0 as i32));
             }
         }
 
-        neighbours.into_iter()
+        neighbours
     }
 }
 
 impl SearchGraphWithGoal for Target<'_> {
     fn is_goal(&self, node: Self::Node) -> bool {
-        self.goal() == node.0 && node.2 >= self.min_steps
+        self.goal() == node.loc && node.straight_steps >= self.min_steps
     }
 
     fn heuristic(&self, node: Self::Node) -> Self::Score {
-        (self.goal() - node.0).euler()
+        (self.goal() - node.loc).euler()
     }
 }
 
 fn calculate_part1(grid: &Grid<Digit>) -> usize {
     let target = &Target { grid, min_steps: 1, max_steps: 3 };
-    let path = a_star_search(target, (point2(0, 0), East, 0)).unwrap();
+    let path = a_star_search(target, Person::START).unwrap();
     target.calc_path_cost(&path)
 }
 
 fn calculate_part2(grid: &Grid<Digit>) -> usize {
     let target = &Target { grid, min_steps: 4, max_steps: 10 };
-    let path = a_star_search(target, (point2(0, 0), East, 0)).unwrap();
+    let path = a_star_search(target, Person::START).unwrap();
     target.calc_path_cost(&path)
 }
 

@@ -110,15 +110,21 @@ struct StormGraph<'a> {
     goal: Location,
 }
 
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
+struct Person {
+    loc: Location,
+    time: usize,
+}
+
 impl SearchGraph for StormGraph<'_> {
-    type Node = (Location, usize);
+    type Node = Person;
 
     type Score = i32;
 
     fn neighbours(
         &self,
-        (loc, time): Self::Node,
-    ) -> impl Iterator<Item = (Self::Node, Self::Score)> {
+        Person { loc, time }: Self::Node,
+    ) -> impl IntoIterator<Item = (Self::Node, Self::Score)> {
         let next_grid = self.timeline.get(time + 1);
         [loc, loc + North, loc + East, loc + South, loc + West]
             .into_iter()
@@ -127,31 +133,43 @@ impl SearchGraph for StormGraph<'_> {
                     || loc == self.timeline.start
                     || loc == self.timeline.end
             })
-            .map(move |loc| ((loc, time + 1), 1))
+            .map(move |loc| (Person { loc, time: time + 1 }, 1))
     }
 }
 
 impl SearchGraphWithGoal for StormGraph<'_> {
-    fn is_goal(&self, (loc, _): Self::Node) -> bool {
-        loc == self.goal
+    fn is_goal(&self, person: Self::Node) -> bool {
+        person.loc == self.goal
     }
-    fn heuristic(&self, (loc, _): Self::Node) -> Self::Score {
-        (self.goal - loc).euler()
+    fn heuristic(&self, person: Self::Node) -> Self::Score {
+        (self.goal - person.loc).euler()
     }
 }
 
-fn last_time(steps: Option<Vec<(Location, usize)>>) -> usize {
-    steps.unwrap()[0].1
+fn last_time(steps: Option<Vec<(Person, i32)>>) -> usize {
+    steps.expect("Some result").first().expect("Non-empty result").0.time
 }
 
 fn calculate_part1(tl: &StormTimeline) -> usize {
-    last_time(a_star_search(&tl.graph_to_end(), (tl.start, 0)))
+    last_time(a_star_search(
+        &tl.graph_to_end(),
+        Person { loc: tl.start, time: 0 },
+    ))
 }
 
 fn calculate_part2(tl: &StormTimeline) -> usize {
-    let mut time = last_time(a_star_search(&tl.graph_to_end(), (tl.start, 0)));
-    time = last_time(a_star_search(&tl.graph_to_start(), (tl.end, time)));
-    last_time(a_star_search(&tl.graph_to_end(), (tl.start, time)))
+    let mut time = last_time(a_star_search(
+        &tl.graph_to_end(),
+        Person { loc: tl.start, time: 0 },
+    ));
+    time = last_time(a_star_search(
+        &tl.graph_to_start(),
+        Person { loc: tl.end, time },
+    ));
+    last_time(a_star_search(
+        &tl.graph_to_end(),
+        Person { loc: tl.start, time },
+    ))
 }
 
 day_main!(StormTimeline);

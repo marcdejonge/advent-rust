@@ -21,9 +21,11 @@ fn calculate_score(grid: &Grid<Field>) -> i32 {
     let goal = Location::from(grid.size() - vector2(1, 1));
     let graph = grid.search_graph(goal, |_, _, val| Some(val.0), |vec| vec.euler());
 
-    let mut path = a_star_search(&graph, start).unwrap();
-    path.pop(); // Drop the start node
-    path.iter().map(|&loc| grid.get(loc).unwrap().0).sum()
+    a_star_search(&graph, start)
+        .expect("No path found")
+        .first()
+        .expect("Empty path found")
+        .1
 }
 
 fn calculate_part1(grid: &Grid<Field>) -> i32 {

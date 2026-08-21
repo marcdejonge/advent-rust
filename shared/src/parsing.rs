@@ -88,6 +88,21 @@ where
     }
 }
 
+pub fn many_array<I: Input, E: ParseError<I>, const D: usize, T>()
+-> impl Parser<I, Output = [T; D], Error = E>
+where
+    T: ParseFrom<I, E> + Default + Copy,
+{
+    #[allow(clippy::needless_range_loop)]
+    move |mut input: I| {
+        let mut result = [T::default(); D];
+        for ix in 0..D {
+            (input, result[ix]) = T::parse(input)?;
+        }
+        Ok((input, result))
+    }
+}
+
 pub fn separated_array<I: Input, E: ParseError<I>, const D: usize, T, S>(
     separator: impl Parser<I, Output = S, Error = E>,
 ) -> impl Parser<I, Output = [T; D], Error = E>
