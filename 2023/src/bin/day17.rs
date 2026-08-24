@@ -60,7 +60,7 @@ impl SearchGraph for Target<'_> {
 
     fn neighbours(
         &self,
-        person: Self::Node,
+        person: &Self::Node,
     ) -> impl IntoIterator<Item = (Self::Node, Self::Score)> {
         let mut neighbours = Vec::with_capacity(3);
 

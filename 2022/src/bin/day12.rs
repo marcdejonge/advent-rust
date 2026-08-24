@@ -52,10 +52,10 @@ fn calculate_part2(grid: &Grid<Node>) -> usize {
         type Node = Location;
         type Score = u32;
 
-        fn neighbours(&self, location: Location) -> impl IntoIterator<Item = (Location, u32)> {
-            let current_height = self.grid.get(location).unwrap().height;
+        fn neighbours(&self, location: &Location) -> impl IntoIterator<Item = (Location, u32)> {
+            let current_height = self.grid.get(*location).unwrap().height;
             Direction::ALL.into_iter().filter_map(move |dir| {
-                let next = location + dir;
+                let next = *location + dir;
                 let next_height = self.grid.get(next)?.height;
                 if next_height - current_height >= -1 { Some((next, 1)) } else { None }
             })

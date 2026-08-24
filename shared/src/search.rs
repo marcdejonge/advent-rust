@@ -10,7 +10,7 @@ pub trait SearchGraph {
     type Node: Copy + PartialEq + Eq + Hash;
     type Score: Copy + Default + Eq + Add<Self::Score, Output = Self::Score> + Ord;
 
-    fn neighbours(&self, node: Self::Node) -> impl IntoIterator<Item = (Self::Node, Self::Score)>;
+    fn neighbours(&self, node: &Self::Node) -> impl IntoIterator<Item = (Self::Node, Self::Score)>;
 
     fn expected_state_size(&self) -> usize {
         1000
@@ -63,7 +63,7 @@ pub fn a_star_search<G: SearchGraphWithGoal>(
         }
 
         let &(node_g_score, _) = current_states.get(&node).unwrap();
-        for (neighbour, distance) in graph.neighbours(node) {
+        for (neighbour, distance) in graph.neighbours(&node) {
             let new_g_score: G::Score = node_g_score + distance;
             let current_state = current_states.get(&neighbour);
             if current_state.is_none() || new_g_score < current_state.unwrap().0 {

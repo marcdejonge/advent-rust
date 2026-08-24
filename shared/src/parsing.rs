@@ -93,11 +93,20 @@ pub fn many_array<I: Input, E: ParseError<I>, const D: usize, T>()
 where
     T: ParseFrom<I, E> + Default + Copy,
 {
+    many_array_with(T::parse)
+}
+
+pub fn many_array_with<I: Input, E: ParseError<I>, const D: usize, T>(
+    mut parser: impl Parser<I, Output = T, Error = E>,
+) -> impl Parser<I, Output = [T; D], Error = E>
+where
+    T: ParseFrom<I, E> + Default + Copy,
+{
     #[allow(clippy::needless_range_loop)]
     move |mut input: I| {
         let mut result = [T::default(); D];
         for ix in 0..D {
-            (input, result[ix]) = T::parse(input)?;
+            (input, result[ix]) = parser.parse(input)?;
         }
         Ok((input, result))
     }

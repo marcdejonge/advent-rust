@@ -123,10 +123,10 @@ impl SearchGraph for StormGraph<'_> {
 
     fn neighbours(
         &self,
-        Person { loc, time }: Self::Node,
+        Person { loc, time }: &Self::Node,
     ) -> impl IntoIterator<Item = (Self::Node, Self::Score)> {
         let next_grid = self.timeline.get(time + 1);
-        [loc, loc + North, loc + East, loc + South, loc + West]
+        [*loc, *loc + North, *loc + East, *loc + South, *loc + West]
             .into_iter()
             .filter(move |&loc| {
                 next_grid.get(loc) == Some(&Storm::EMPTY)

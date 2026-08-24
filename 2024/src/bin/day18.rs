@@ -25,9 +25,9 @@ impl SearchGraph for Memory {
     type Node = Location;
     type Score = i32;
 
-    fn neighbours(&self, loc: Location) -> impl IntoIterator<Item = (Location, i32)> {
+    fn neighbours(&self, loc: &Location) -> impl IntoIterator<Item = (Location, i32)> {
         Direction::ALL
-            .map(|dir| loc + dir)
+            .map(|dir| *loc + dir)
             .into_iter()
             .filter(|neighbour| {
                 self.valid_range.contains(&neighbour.x())

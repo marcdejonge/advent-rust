@@ -808,10 +808,10 @@ where
     type Node = Location;
     type Score = S;
 
-    fn neighbours(&self, current_loc: Location) -> impl IntoIterator<Item = (Location, S)> {
-        let current_val = self.grid.get(current_loc).unwrap();
-        self.grid.direct_neighbours(current_loc).flat_map(move |(dir, val)| {
-            let next_loc = current_loc + dir;
+    fn neighbours(&self, current_loc: &Location) -> impl IntoIterator<Item = (Location, S)> {
+        let current_val = self.grid.get(*current_loc).unwrap();
+        self.grid.direct_neighbours(*current_loc).flat_map(move |(dir, val)| {
+            let next_loc = *current_loc + dir;
             (self.score_step)(next_loc, current_val, val).map(|score| (next_loc, score))
         })
     }
