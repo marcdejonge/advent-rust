@@ -5,20 +5,13 @@ use std::collections::hash_map::Entry;
 
 #[repr(u8)]
 #[derive(FromRepr, Copy, Clone, Default, Eq, PartialEq, Debug)]
+#[getter(color, [u8; 4])]
 enum Place {
     #[default]
+    #[color = [0, 0, 0, 255]]
     None = b'.',
+    #[color = [255, 255, 255, 255]]
     Roll = b'@',
-}
-
-#[cfg(feature = "generate_image")]
-impl Place {
-    fn to_color(&self) -> [u8; 4] {
-        match self {
-            Place::None => [0, 0, 0, 255],
-            Place::Roll => [255, 255, 255, 255],
-        }
-    }
 }
 
 fn calculate_part1(grid: &Grid<Place>) -> usize {
@@ -31,7 +24,7 @@ fn calculate_part1(grid: &Grid<Place>) -> usize {
 
 fn calculate_part2(grid: &Grid<Place>) -> usize {
     #[cfg(feature = "generate_image")]
-    grid.render_to_image("day4_before.png", Place::to_color);
+    grid.render_to_image("day4_before.png", Place::get_color);
 
     let mut locations: FxHashMap<_, _> = grid
         .locations_where(|p| p == &Place::Roll)
@@ -71,7 +64,7 @@ fn calculate_part2(grid: &Grid<Place>) -> usize {
     }
 
     #[cfg(feature = "generate_image")]
-    grid.render_to_image("day4_after.png", Place::to_color);
+    grid.render_to_image("day4_after.png", Place::get_color);
 
     before_count - locations.len()
 }

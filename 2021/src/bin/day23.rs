@@ -28,23 +28,13 @@ struct Maze<const D: usize> {
     rooms: [[Amphipod; D]; 4],
 }
 
-impl<const D: usize> Maze<D> {
-    fn is_solved(&self) -> bool {
-        self.hallway.iter().all(|p| *p == Empty)
-            && self.rooms[0].iter().all(|p| *p == Amber)
-            && self.rooms[1].iter().all(|p| *p == Bronze)
-            && self.rooms[2].iter().all(|p| *p == Copper)
-            && self.rooms[3].iter().all(|p| *p == Desert)
-    }
-}
-
 #[derive(Default, FromRepr, Copy, Clone, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
 #[getter(cost, u64)]
 #[getter(room_ix, usize)]
 enum Amphipod {
     #[default]
-    #[cost = unreachable!("Empty should never be moved")]
+    #[cost = 0]
     #[room_ix = unreachable!("Empty should never be moved")]
     Empty = b'.',
     #[cost = 1]
@@ -74,6 +64,10 @@ impl<const D: usize> SearchGraph for ExploreMaze<D> {
                 find_moves_from_rooms_into_hallway(results, maze);
             }
         })
+    }
+
+    fn expected_state_size(&self) -> usize {
+        25usize.pow(4)
     }
 }
 
@@ -154,8 +148,27 @@ fn find_moves_from_rooms_into_hallway<const D: usize>(results: &mut Neighbours<D
 }
 
 impl<const D: usize> SearchGraphWithGoal for ExploreMaze<D> {
-    fn is_goal(&self, node: Self::Node) -> bool {
-        node.is_solved()
+    fn is_goal(&self, maze: Self::Node) -> bool {
+        maze.hallway.iter().all(|p| *p == Empty)
+            && maze.rooms[0].iter().all(|p| *p == Amber)
+            && maze.rooms[1].iter().all(|p| *p == Bronze)
+            && maze.rooms[2].iter().all(|p| *p == Copper)
+            && maze.rooms[3].iter().all(|p| *p == Desert)
+    }
+
+    fn heuristic(&self, maze: Self::Node) -> Self::Score {
+        let mut score = 0u64;
+        for (room_ix, wanted_amphipod) in [(0, Amber), (1, Bronze), (2, Copper), (3, Desert)] {
+            for (depth, amphipod) in maze.rooms[room_ix].iter().enumerate() {
+                if *amphipod != wanted_amphipod {
+                    score += (depth + 4) as u64 * amphipod.get_cost();
+                }
+            }
+        }
+        for amphipod in maze.hallway.iter() {
+            score += 2 * amphipod.get_cost();
+        }
+        score
     }
 }
 

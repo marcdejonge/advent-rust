@@ -17,11 +17,17 @@ struct Input {
 
 #[repr(u8)]
 #[derive(FromRepr, Debug, PartialEq, Eq, Ord, PartialOrd, Hash, Copy, Clone)]
+#[getter(index, usize)]
 enum Color {
+    #[index = 0]
     White = b'w',
+    #[index = 1]
     Blue = b'u',
+    #[index = 2]
     Black = b'b',
+    #[index = 3]
     Red = b'r',
+    #[index = 4]
     Green = b'g',
 }
 
@@ -36,24 +42,12 @@ impl Node {
         Node { next: [None; 5], is_end: false }
     }
 
-    fn next(&self, color: Color) -> Option<usize> {
-        match color {
-            Color::White => self.next[0],
-            Color::Blue => self.next[1],
-            Color::Black => self.next[2],
-            Color::Red => self.next[3],
-            Color::Green => self.next[4],
-        }
+    fn next(&self, color: Color) -> &Option<usize> {
+        unsafe { self.next.get_unchecked(color.get_index()) }
     }
 
     fn next_mut(&mut self, color: Color) -> &mut Option<usize> {
-        match color {
-            Color::White => self.next.get_mut(0).unwrap(),
-            Color::Blue => self.next.get_mut(1).unwrap(),
-            Color::Black => self.next.get_mut(2).unwrap(),
-            Color::Red => self.next.get_mut(3).unwrap(),
-            Color::Green => self.next.get_mut(4).unwrap(),
-        }
+        unsafe { self.next.get_unchecked_mut(color.get_index()) }
     }
 
     fn generate_nodes(available_patterns: Vec<SmallVec<[Color; 8]>>) -> Vec<Node> {
@@ -66,7 +60,7 @@ impl Node {
                 let current_node = result.get_mut(current_ix).unwrap();
                 let next_ix = current_node.next(color);
                 if let Some(next_ix) = next_ix {
-                    current_ix = next_ix;
+                    current_ix = *next_ix;
                 } else {
                     *current_node.next_mut(color) = Some(next_generated_ix);
                     current_ix = next_generated_ix;
@@ -91,8 +85,8 @@ impl Input {
                 if count > 0 {
                     let node = self.nodes.get(node_ix).unwrap();
                     if let Some(next_ix) = node.next(color) {
-                        new_tracker[next_ix] += count;
-                        if self.nodes.get(next_ix).unwrap().is_end {
+                        new_tracker[*next_ix] += count;
+                        if self.nodes.get(*next_ix).unwrap().is_end {
                             new_tracker[0] += count;
                         }
                     }
