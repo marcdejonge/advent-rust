@@ -19,10 +19,14 @@ nom-parse-trait = "0.4"
 nom-parse-macros = "0.4"
 rayon = "1.10"
 smallvec = "1"
+cranelift = "0.135.1"
+cranelift-jit = "0.135.1"
+cranelift-native = "0.135.1"
+cranelift-module = "0.135.1"
 
 [profile.release]
-# strip = true
-# lto = true
-# panic = "abort"
-# debug = "none"
-debug = true
+strip = true
+lto = true
+panic = "abort"
+debug = "none"
+# debug = true
