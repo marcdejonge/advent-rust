@@ -207,7 +207,15 @@ impl<T> Grid<T> {
     }
 
     pub fn get_infinite(&self, location: Location) -> &T {
-        self.items.get(self.index_from_location_infinite(location)).unwrap()
+        let ix = self.index_from_location_infinite(location);
+        // SAFETY: The index is guaranteed to be in range
+        unsafe { self.items.get_unchecked(ix) }
+    }
+
+    pub fn get_infinite_mut(&mut self, location: Location) -> &mut T {
+        let ix = self.index_from_location_infinite(location);
+        // SAFETY: The index is guaranteed to be in range
+        unsafe { self.items.get_unchecked_mut(ix) }
     }
 
     pub fn get_mut(&mut self, location: Location) -> Option<&mut T> {
@@ -227,7 +235,7 @@ impl<T> Grid<T> {
         }
     }
 
-    pub fn locations(&self) -> impl Iterator<Item = Location> {
+    pub fn locations(&self) -> impl Iterator<Item = Location> + 'static {
         let ys = self.y_range();
         let xs = self.x_range();
 
@@ -248,6 +256,13 @@ impl<T> Grid<T> {
     pub fn entries_mut(&mut self) -> Indexed<IterMut<'_, T>> {
         let width = self.width();
         Indexed::new(self.items.iter_mut(), width)
+    }
+
+    pub fn set_all(&mut self, value: T)
+    where
+        T: Clone,
+    {
+        self.items.iter_mut().for_each(|item| *item = value.clone());
     }
 
     pub fn values(&self) -> impl Iterator<Item = &T> {
