@@ -59,4 +59,4 @@ fn calculate_part1(grid: &Grid<Direction>) -> usize {
 day_main!(Grid<Direction> 1);
 
 day_test!( 25, example => 58 );
-day_test!( 25 => 0 );
+day_test!( 25 => 374 );
