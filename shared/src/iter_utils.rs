@@ -75,20 +75,44 @@ pub trait IteratorUtils: Iterator {
         result
     }
 
+    fn min_n<const N: usize>(self) -> [Self::Item; N]
+    where
+        Self: Sized,
+        Self::Item: Ord,
+    {
+        self.sorted_n_by(|a, b| a.cmp(b))
+    }
+
     fn max_n<const N: usize>(self) -> [Self::Item; N]
     where
         Self: Sized,
-        Self::Item: Default + Copy + PartialOrd + Debug,
+        Self::Item: Ord,
     {
-        let mut result: [Self::Item; N] = [Default::default(); N];
+        self.sorted_n_by(|a, b| b.cmp(a))
+    }
 
-        for item in self {
-            if item > result[N - 1] {
+    fn sorted_n_by<const N: usize, F>(self, mut compare: F) -> [Self::Item; N]
+    where
+        Self: Sized,
+        Self::Item: Ord,
+        F: FnMut(&Self::Item, &Self::Item) -> Ordering + Copy,
+    {
+        let mut iterator = self.into_iter();
+        let mut result: [Self::Item; N] = itertools::Itertools::next_array(&mut iterator)
+            .expect("sorted_n_by expects at least n values");
+        result.sort_by(compare);
+
+        for item in iterator {
+            // SAFETY: We know for sure that N-1 is in range for the array (the last item)
+            if compare(&item, unsafe { result.get_unchecked(N - 1) }) == Ordering::Less {
                 result[N - 1] = item;
                 for ix in (0..(N - 1)).rev() {
-                    if item > result[ix] {
-                        result[ix + 1] = result[ix];
-                        result[ix] = item;
+                    if unsafe {
+                        // SAFETY: We already know that the indexes here are in range for the array
+                        compare(result.get_unchecked(ix + 1), result.get_unchecked(ix))
+                            == Ordering::Less
+                    } {
+                        result.swap(ix + 1, ix);
                     } else {
                         break;
                     }
