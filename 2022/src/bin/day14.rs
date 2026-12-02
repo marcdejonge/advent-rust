@@ -14,7 +14,7 @@ type Point = advent_lib::geometry::Point<2, i32>;
     separated_list1(line_ending,
         map(
             separated_list1(" -> ", Point::parse),
-            |points| points.into_iter().zip_with_next().map(|(start, end)|
+            |points| points.zip_with_next().map(|(start, end)|
                 LineSegment { start, end }
             )
         )

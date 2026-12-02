@@ -119,14 +119,12 @@ fn calculate_part1(nrs: &[SnailNumber]) -> u64 {
 }
 
 fn calculate_part2(nrs: &[SnailNumber]) -> u64 {
-    nrs.iter()
-        .cloned()
-        .combinations::<2>()
+    nrs.combinations::<2>()
         .par_bridge()
         .flat_map(|[left, right]| {
             [
                 left.clone().pair_with(right.clone()).reduce().magnitude(),
-                right.pair_with(left).reduce().magnitude(),
+                right.clone().pair_with(left.clone()).reduce().magnitude(),
             ]
         })
         .max()

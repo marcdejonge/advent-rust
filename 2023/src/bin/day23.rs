@@ -119,8 +119,7 @@ impl Cell {
 }
 
 fn determine_weight<NW>(graph: &DiGraph<NW, usize>, path: Vec<NodeIndex>) -> usize {
-    path.into_iter()
-        .zip_with_next()
+    path.zip_with_next()
         .map(|(from, to)| graph.edges(from).find(|x| x.target() == to).unwrap().weight())
         .sum()
 }

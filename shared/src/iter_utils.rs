@@ -7,30 +7,31 @@ use std::mem::{self, MaybeUninit};
 
 use fxhash::FxHashMap;
 
-pub trait IteratorUtils: Iterator {
+pub trait IteratorUtils: IntoIterator {
     fn chunk_by(self, split_item: Self::Item) -> impl Iterator<Item = Vec<Self::Item>>
     where
         Self: Sized,
         Self::Item: Eq,
     {
-        Chunked { iter: self, match_item: split_item }
+        Chunked { iter: self.into_iter(), match_item: split_item }
     }
 
-    fn windowed<const D: usize>(mut self) -> impl Iterator<Item = [Self::Item; D]>
+    fn windowed<const D: usize>(self) -> impl Iterator<Item = [Self::Item; D]>
     where
         Self: Sized,
         Self::Item: Copy,
     {
+        let mut iter = self.into_iter();
         let mut window: [MaybeUninit<Self::Item>; D] = [const { MaybeUninit::uninit() }; D];
         for e in &mut window[1..] {
-            if let Some(value) = self.next() {
+            if let Some(value) = iter.next() {
                 *e = MaybeUninit::new(value);
             } else {
                 break;
             }
         }
 
-        self.map(move |item| {
+        iter.map(move |item| {
             for ix in 1..D {
                 window[ix - 1] = window[ix];
             }
@@ -41,9 +42,11 @@ pub trait IteratorUtils: Iterator {
 
     fn repeat(self) -> impl Iterator<Item = Self::Item>
     where
-        Self: Sized + Clone,
+        Self: Sized,
+        Self::IntoIter: Clone,
     {
-        RepeatingIterator { current: self.clone(), source: self }
+        let iter = self.into_iter();
+        RepeatingIterator { current: iter.clone(), source: iter }
     }
 
     fn zip_with_next(self) -> impl Iterator<Item = (Self::Item, Self::Item)>
@@ -51,7 +54,7 @@ pub trait IteratorUtils: Iterator {
         Self: Sized,
         Self::Item: Clone,
     {
-        ZipWithNext { iter: self, last_result: None }
+        ZipWithNext { iter: self.into_iter(), last_result: None }
     }
 
     fn counts_fx(self) -> FxHashMap<Self::Item, usize>
@@ -60,18 +63,19 @@ pub trait IteratorUtils: Iterator {
         Self::Item: Eq + Hash,
     {
         let mut counts = FxHashMap::default();
-        self.for_each(|item| *counts.entry(item).or_insert(0) += 1);
+        self.into_iter().for_each(|item| *counts.entry(item).or_insert(0) += 1);
         counts
     }
 
     #[inline]
-    fn take_n<const N: usize>(mut self) -> [Self::Item; N]
+    fn take_n<const N: usize>(self) -> [Self::Item; N]
     where
         Self: Sized,
         Self::Item: Default + Copy,
     {
+        let mut iter = self.into_iter();
         let mut result: [Self::Item; N] = [Default::default(); N];
-        result.iter_mut().for_each(|item| *item = self.next().unwrap());
+        result.iter_mut().for_each(|item| *item = iter.next().unwrap());
         result
     }
 
@@ -123,20 +127,23 @@ pub trait IteratorUtils: Iterator {
         result
     }
 
-    fn single(mut self) -> Option<Self::Item>
+    fn single(self) -> Option<Self::Item>
     where
         Self: Sized,
     {
-        self.next().filter(|_| self.next().is_none())
+        let mut iter = self.into_iter();
+        iter.next().filter(|_| iter.next().is_none())
     }
 
     fn combinations<const D: usize>(self) -> impl Iterator<Item = [Self::Item; D]>
     where
-        Self: Sized + Clone,
+        Self: Sized,
+        Self::IntoIter: Clone,
         Self::Item: Clone,
     {
+        let iter = self.into_iter();
         let mut result =
-            AllSetsIterator { iters: from_fn(|_| self.clone()), current_values: from_fn(|_| None) };
+            AllSetsIterator { iters: from_fn(|_| iter.clone()), current_values: from_fn(|_| None) };
         for ix in 0..(D - 1) {
             result.current_values[ix] = result.iters[ix].next();
             result.iters[ix + 1] = result.iters[ix].clone();
@@ -153,7 +160,7 @@ pub trait IteratorUtils: Iterator {
         Self::Item: Clone,
     {
         let mut top: [Option<Self::Item>; D] = from_fn(|_| None);
-        self.for_each(|item| {
+        self.into_iter().for_each(|item| {
             for test_ix in 0..D {
                 if let Some(stored) = top[test_ix].clone() {
                     if sort_with(&item, &stored) == Ordering::Greater {
@@ -204,7 +211,7 @@ pub trait IteratorUtils: Iterator {
     }
 }
 
-impl<T> IteratorUtils for T where T: Iterator + ?Sized {}
+impl<T> IteratorUtils for T where T: IntoIterator + ?Sized {}
 
 struct Chunked<I, T>
 where
