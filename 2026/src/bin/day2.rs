@@ -1,60 +1,26 @@
-use advent_lib::{builder::with_default, iter_utils::IteratorUtils, *};
+use advent_lib::*;
 
-#[parse_from(many1(()))]
-struct Input(Vec<Color>);
-
-#[repr(u8)]
-#[derive(FromRepr, Debug, Hash, Eq, PartialEq, Clone, Copy)]
-enum Color {
-    Red = b'r',
-    Orange = b'o',
-    Yellow = b'y',
-    Green = b'g',
-    Blue = b'b',
-    Violet = b'v',
-}
+#[parse_from(many1(map(one_of("roygbv"), |c| {
+    match c {
+        'r' => 6u8,
+        'o' => 1u8,
+        'y' => 2u8,
+        'g' => 3u8,
+        'b' => 4u8,
+        'v' => 5u8,
+        _ => unreachable!(),
+    }
+})))]
+struct Input(Vec<u8>);
 
 fn calculate_part1(input: &Input) -> usize {
-    with_default(|position| {
-        for color in &input.0 {
-            let color_pos = match color {
-                Color::Red => 0,
-                Color::Orange => 1,
-                Color::Yellow => 2,
-                Color::Green => 3,
-                Color::Blue => 4,
-                Color::Violet => 5,
-            };
-            let rel_pos = *position % 6;
-            if color_pos > rel_pos {
-                *position += color_pos - rel_pos;
-            } else {
-                *position += color_pos + 6 - rel_pos;
-            }
-        }
+    input.0.iter().fold(0, |current, color| {
+        current + ((*color as usize) + 5 - (current % 6)) % 6 + 1
     })
 }
 
 fn calculate_part2(input: &Input) -> usize {
-    let counts = input.0.iter().counts_fx();
-    let mut steps = 0;
-    let mut stepback = 0;
-    for color in [
-        Color::Red,
-        Color::Violet,
-        Color::Blue,
-        Color::Green,
-        Color::Yellow,
-        Color::Orange,
-    ] {
-        if let Some(c) = counts.get(&color) {
-            steps += 6 * c - stepback;
-            stepback = 1;
-        } else {
-            stepback += 1;
-        }
-    }
-    steps
+    6 * (input.0.len() - 1) + (*input.0.iter().min().unwrap() as usize)
 }
 
 day_main!(Input);
