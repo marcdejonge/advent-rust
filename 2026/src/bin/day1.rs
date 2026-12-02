@@ -1,26 +1,18 @@
-use advent_lib::{builder::with_default, iter_utils::IteratorUtils, *};
-use std::collections::HashMap;
+use advent_lib::{iter_utils::IteratorUtils, *};
 
-#[parse_from(map((), |input: Vec<u32>| {
-    with_default(|map: &mut HashMap<u32, u32>| input.iter().for_each(|item| *map.entry(*item).or_insert(0) += 1))
-}))]
-struct Counter(HashMap<u32, u32>);
-
-impl Counter {
-    fn id_counters(&self) -> impl Iterator<Item = (u32, u32)> {
-        self.0.iter().map(|(k, v)| (*v, *k))
-    }
+fn product(nrs: [(usize, &u32); 3]) -> u32 {
+    nrs[0].1 * nrs[1].1 * nrs[2].1
 }
 
-fn calculate_part1(counter: &Counter) -> u32 {
-    counter.id_counters().max_n::<3>().iter().map(|(_, id)| *id).product()
+fn calculate_part1(nrs: &[u32]) -> u32 {
+    product(nrs.counts_fx().flip_pairs().max_n())
 }
 
-fn calculate_part2(counter: &Counter) -> u32 {
-    counter.id_counters().min_n::<3>().iter().map(|(_, id)| *id).product()
+fn calculate_part2(nrs: &[u32]) -> u32 {
+    product(nrs.counts_fx().flip_pairs().min_n())
 }
 
-day_main!(Counter);
+day_main!(Vec<u32>);
 
 day_test!( 1, example => 186276, 193050 );
 day_test!( 1 => 182499840, 138043584 );

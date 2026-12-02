@@ -209,6 +209,13 @@ pub trait IteratorUtils: IntoIterator {
             states.insert(state, results.len());
         }
     }
+
+    fn flip_pairs<L, R>(self) -> impl Iterator<Item = (R, L)>
+    where
+        Self: Sized + IntoIterator<Item = (L, R)>,
+    {
+        self.into_iter().map(|(a, b)| (b, a))
+    }
 }
 
 impl<T> IteratorUtils for T where T: IntoIterator + ?Sized {}
