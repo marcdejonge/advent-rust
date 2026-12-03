@@ -13,17 +13,25 @@ use advent_lib::*;
 })))]
 struct Input(Vec<u8>);
 
-fn calculate_part1(input: &Input) -> usize {
-    input.0.iter().fold(0, |current, color| {
-        current + ((*color as usize) + 5 - (current % 6)) % 6 + 1
-    })
+fn calculate_part1(input: &[Input]) -> usize {
+    input
+        .iter()
+        .map(|input| {
+            input.0.iter().fold(0, |current, color| {
+                current + ((*color as usize) + 5 - (current % 6)) % 6 + 1
+            })
+        })
+        .sum()
 }
 
-fn calculate_part2(input: &Input) -> usize {
-    6 * (input.0.len() - 1) + (*input.0.iter().min().unwrap() as usize)
+fn calculate_part2(input: &[Input]) -> usize {
+    input
+        .iter()
+        .map(|input| 6 * (input.0.len() - 1) + (*input.0.iter().min().unwrap() as usize))
+        .sum()
 }
 
-day_main!(Input);
+day_main!(Vec<Input>);
 
 day_test!( 2, example1 => 11 );
 day_test!( 2, example2 => 30 );
