@@ -1,3 +1,4 @@
+use crate::builder::with;
 use crate::parsing::handle_parser_error;
 use memmap2::Mmap;
 use nom_parse_trait::ParseFrom;
@@ -17,20 +18,19 @@ pub fn parse_input<Input>(input_file: Option<&PathBuf>) -> Input
 where
     Input: for<'a> ParseFrom<&'a [u8]>,
 {
-    let file = input_file
-        .map(File::open)
-        .unwrap_or_else(|| {
-            let exec_path =
-                env::current_exe().expect("Expected at least the name of the executable");
-            File::open(format!(
-                "input/{}.txt",
-                exec_path.file_prefix().expect("No file name for the executable").display()
-            ))
+    let path = input_file.map(|path| path.clone()).unwrap_or_else(|| {
+        let exec_path = env::current_exe().expect("Expected at least the name of the executable");
+        let file_name = exec_path.file_prefix().expect("No file name for the executable");
+        with(PathBuf::new(), |path| {
+            path.push("input");
+            path.push(format!("{}.txt", file_name.display()));
         })
-        .expect("Could not open input file");
-    let contents = unsafe { Mmap::map(&file).expect("Could not read input file") };
+    });
 
-    println!("Executing");
+    println!("Executing on {}", path.display());
+
+    let file = File::open(path).expect("Could not open input file");
+    let contents = unsafe { Mmap::map(&file).expect("Could not read input file") };
 
     let parse_file_start_time = Instant::now();
     let input: Input = handle_parser_error(&contents);

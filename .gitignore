@@ -190,4 +190,4 @@ $RECYCLE.BIN/
 
 # End of https://www.toptal.com/developers/gitignore/api/rust,macos,windows,intellij+all,visualstudiocode
 
-**/input/*_challenge*
+**/input/*challenge*

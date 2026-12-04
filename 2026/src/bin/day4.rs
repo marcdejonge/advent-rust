@@ -1,5 +1,5 @@
 use advent_lib::*;
-use smallvec::{SmallVec, ToSmallVec};
+use rayon::prelude::*;
 
 #[repr(u8)]
 #[derive(FromRepr, Clone, Copy, PartialEq, Debug)]
@@ -17,20 +17,25 @@ enum Color {
 struct Line(Vec<Color>);
 
 fn find_biggest_match(line: &[Color]) -> usize {
-    (1..=line.len()).find(|&length| does_length_match(&line, length)).unwrap()
+    (1..=line.len())
+        .into_par_iter()
+        .find_first(|&length| does_length_match(&line, length))
+        .unwrap()
 }
 
 fn does_length_match(line: &[Color], length: usize) -> bool {
-    let mut dummy: SmallVec<[Color; 1024]> = line[..length].to_smallvec();
-    line.iter().enumerate().skip(length).all(|(ix, &c)| {
-        if c == Color::Unknown {
-            true
-        } else if dummy[ix % length] == Color::Unknown {
-            dummy[ix % length] = c;
-            true
-        } else {
-            dummy[ix % length] == c
-        }
+    (0..length).all(|start_ix| {
+        let mut found = Color::Unknown;
+        line.iter().skip(start_ix).step_by(length).all(|&line_color| {
+            if line_color == Color::Unknown || line_color == found {
+                true
+            } else if found == Color::Unknown {
+                found = line_color;
+                true
+            } else {
+                false
+            }
+        })
     })
 }
 
