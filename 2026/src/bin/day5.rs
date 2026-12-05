@@ -30,23 +30,19 @@ enum Action {
 struct Input(Vec<Action>);
 
 impl Action {
-    fn apply(&self, mut input: u32) -> u32 {
-        match self {
+    fn apply(&self, mut input: u32) -> Option<u32> {
+        let next = match self {
             &Action::Replace(to_replace, replaced) => with_default(|result| {
-                if to_replace == 0 && input == 0 {
-                    *result = replaced;
-                } else {
-                    let mut mult = 1;
-                    while input != 0 {
-                        let rest = input % 10;
-                        if rest == to_replace {
-                            *result += replaced * mult;
-                        } else {
-                            *result += rest * mult;
-                        }
-                        mult *= 10;
-                        input /= 10;
+                let mut mult = 1;
+                while input != 0 || mult == 1 {
+                    let rest = input % 10;
+                    if rest == to_replace {
+                        *result += replaced * mult;
+                    } else {
+                        *result += rest * mult;
                     }
+                    mult *= 10;
+                    input /= 10;
                 }
             }),
             Action::AddDigit(digit) => input * 10 + digit,
@@ -61,41 +57,28 @@ impl Action {
                 }
             }),
             Action::Backspace => input / 10,
-        }
-    }
-
-    fn apply_limited(&self, input: u32) -> Option<u32> {
-        let next = self.apply(input);
+        };
         if next >= 10_000 { None } else { Some(next) }
     }
 }
 
 fn calculate_part1(input: &Input) -> u32 {
-    let mut found = FxHashSet::<u32>::default();
-    found.insert(0);
-
-    for _ in 0..3 {
-        let mut next_found = found.clone();
-        for curr in found {
-            for action in &input.0 {
-                next_found.insert(action.apply(curr));
-            }
-        }
-        found = next_found;
-    }
-
-    found.iter().sum()
+    find_with_max_depth(input, 3)
 }
 
 fn calculate_part2(input: &Input) -> u32 {
+    find_with_max_depth(input, usize::MAX)
+}
+
+fn find_with_max_depth(input: &Input, max_depth: usize) -> u32 {
     let mut found = FxHashSet::<u32>::default();
     found.insert(0);
 
-    loop {
+    for _ in 0..max_depth {
         let mut next_found = found.clone();
         for curr in &found {
             for action in &input.0 {
-                if let Some(next) = action.apply_limited(*curr) {
+                if let Some(next) = action.apply(*curr) {
                     next_found.insert(next);
                 }
             }
@@ -106,7 +89,7 @@ fn calculate_part2(input: &Input) -> u32 {
         found = next_found;
     }
 
-    found.iter().sum()
+    return found.iter().sum();
 }
 
 day_main!(Input);
