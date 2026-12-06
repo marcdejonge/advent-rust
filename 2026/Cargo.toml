@@ -10,13 +10,14 @@ generate_image = []
 [dependencies]
 advent-lib = { path = "../shared" }
 advent-macros = { path = "../macros" }
-rayon = "1"
+bit-set = "0.11"
+fxhash = "0.2"
 itertools = "0.15"
 nom = "8"
 nom-parse-trait = "0.4"
 nom-parse-macros = "0.4"
+rayon = "1"
 sha256 = "1"
-fxhash = "0.2"
 smallvec = "1"
 
 [profile.release]

@@ -1,5 +1,5 @@
 use advent_lib::{builder::*, *};
-use fxhash::FxHashSet;
+use bit_set::BitSet;
 
 pub fn single_digit<I: nom::AsBytes + nom::Input, E: nom::error::ParseError<I>>()
 -> impl nom::Parser<I, Output = u32, Error = E> {
@@ -62,28 +62,29 @@ impl Action {
     }
 }
 
-fn calculate_part1(input: &Input) -> u32 {
+fn calculate_part1(input: &Input) -> usize {
     find_with_max_depth(input, 3)
 }
 
-fn calculate_part2(input: &Input) -> u32 {
+fn calculate_part2(input: &Input) -> usize {
     find_with_max_depth(input, usize::MAX)
 }
 
-fn find_with_max_depth(input: &Input, max_depth: usize) -> u32 {
-    let mut found = FxHashSet::<u32>::default();
+fn find_with_max_depth(input: &Input, max_depth: usize) -> usize {
+    let mut found = BitSet::<usize>::with_capacity_general(10_000);
     found.insert(0);
 
     for _ in 0..max_depth {
         let mut next_found = found.clone();
+        let mut found_some = false;
         for curr in &found {
             for action in &input.0 {
-                if let Some(next) = action.apply(*curr) {
-                    next_found.insert(next);
+                if let Some(next) = action.apply(curr as u32) {
+                    found_some |= next_found.insert(next as usize);
                 }
             }
         }
-        if next_found.len() == found.len() {
+        if !found_some {
             break;
         }
         found = next_found;
