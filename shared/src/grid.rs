@@ -569,17 +569,23 @@ impl<T: Copy + Into<char>> Debug for Grid<T> {
     }
 }
 
-impl<T> Index<Location> for Grid<T> {
+impl<T, L> Index<L> for Grid<T>
+where
+    L: Into<Location>,
+{
     type Output = T;
 
-    fn index(&self, index: Location) -> &Self::Output {
-        self.get(index).unwrap()
+    fn index(&self, index: L) -> &Self::Output {
+        self.get(index.into()).unwrap()
     }
 }
 
-impl<T> IndexMut<Location> for Grid<T> {
-    fn index_mut(&mut self, index: Location) -> &mut Self::Output {
-        self.get_mut(index).unwrap()
+impl<T, L> IndexMut<L> for Grid<T>
+where
+    L: Into<Location>,
+{
+    fn index_mut(&mut self, index: L) -> &mut Self::Output {
+        self.get_mut(index.into()).unwrap()
     }
 }
 

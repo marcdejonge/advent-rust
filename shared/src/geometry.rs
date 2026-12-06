@@ -8,7 +8,7 @@ use nom_parse_macros::parse_from;
 use nom_parse_trait::ParseFrom;
 use num_traits::{One, Signed, Zero, abs};
 use std::cmp::min;
-use std::fmt::{Debug, Formatter};
+use std::fmt::{Debug, Display, Formatter, Write};
 use std::iter::Sum;
 use std::ops::{Add, AddAssign, Div, Index, Mul, Neg, Rem, Sub};
 
@@ -22,22 +22,47 @@ impl<const D: usize, T> Debug for Point<D, T>
 where
     T: Debug,
 {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result { debug(&self.coords, "Point", f) }
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        debug(&self.coords, "Point", f)
+    }
+}
+
+impl<const D: usize, T> Display for Point<D, T>
+where
+    T: Display,
+{
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        for ix in 0..D {
+            if ix == 0 {
+                f.write_char('(')?;
+            } else {
+                f.write_char(',')?;
+            }
+            self.coords[ix].fmt(f)?;
+        }
+        f.write_char(')')
+    }
 }
 
 impl<const D: usize, T> Default for Point<D, T>
 where
     T: Default + Copy,
 {
-    fn default() -> Self { Point { coords: [T::default(); D] } }
+    fn default() -> Self {
+        Point { coords: [T::default(); D] }
+    }
 }
 
 impl<T> Point<2, T>
 where
     T: Copy,
 {
-    pub fn x(&self) -> T { self.coords[0] }
-    pub fn y(&self) -> T { self.coords[1] }
+    pub fn x(&self) -> T {
+        self.coords[0]
+    }
+    pub fn y(&self) -> T {
+        self.coords[1]
+    }
 
     pub fn with_min_x(self, x: T) -> Self
     where
@@ -79,19 +104,33 @@ impl<T> Point<3, T>
 where
     T: Copy,
 {
-    pub fn x(&self) -> T { self.coords[0] }
-    pub fn y(&self) -> T { self.coords[1] }
-    pub fn z(&self) -> T { self.coords[2] }
+    pub fn x(&self) -> T {
+        self.coords[0]
+    }
+    pub fn y(&self) -> T {
+        self.coords[1]
+    }
+    pub fn z(&self) -> T {
+        self.coords[2]
+    }
 }
 
 impl<T> Point<4, T>
 where
     T: Copy,
 {
-    pub fn x(&self) -> T { self.coords[0] }
-    pub fn y(&self) -> T { self.coords[1] }
-    pub fn z(&self) -> T { self.coords[2] }
-    pub fn w(&self) -> T { self.coords[3] }
+    pub fn x(&self) -> T {
+        self.coords[0]
+    }
+    pub fn y(&self) -> T {
+        self.coords[1]
+    }
+    pub fn z(&self) -> T {
+        self.coords[2]
+    }
+    pub fn w(&self) -> T {
+        self.coords[3]
+    }
 }
 
 impl<const D: usize, T> Point<D, T> {
@@ -107,9 +146,15 @@ impl<const D: usize, T> Point<D, T> {
     }
 }
 
-pub const fn point2<T>(x: T, y: T) -> Point<2, T> { Point { coords: [x, y] } }
-pub const fn point3<T>(x: T, y: T, z: T) -> Point<3, T> { Point { coords: [x, y, z] } }
-pub const fn point4<T>(w: T, x: T, y: T, z: T) -> Point<4, T> { Point { coords: [w, x, y, z] } }
+pub const fn point2<T>(x: T, y: T) -> Point<2, T> {
+    Point { coords: [x, y] }
+}
+pub const fn point3<T>(x: T, y: T, z: T) -> Point<3, T> {
+    Point { coords: [x, y, z] }
+}
+pub const fn point4<T>(w: T, x: T, y: T, z: T) -> Point<4, T> {
+    Point { coords: [w, x, y, z] }
+}
 
 #[derive(Copy, Clone, PartialOrd, Ord, PartialEq, Eq, Hash)]
 pub struct Vector<const D: usize, T> {
@@ -149,21 +194,27 @@ impl<const D: usize, T, R> From<[T; D]> for Vector<D, R>
 where
     T: Into<R>,
 {
-    fn from(value: [T; D]) -> Self { Vector { coords: value.map(T::into) } }
+    fn from(value: [T; D]) -> Self {
+        Vector { coords: value.map(T::into) }
+    }
 }
 
 impl<const D: usize, T> Debug for Vector<D, T>
 where
     T: Debug,
 {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result { debug(&self.coords, "Vector", f) }
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        debug(&self.coords, "Vector", f)
+    }
 }
 
 impl<const D: usize, T> Default for Vector<D, T>
 where
     T: Default + Copy,
 {
-    fn default() -> Self { Vector { coords: [T::default(); D] } }
+    fn default() -> Self {
+        Vector { coords: [T::default(); D] }
+    }
 }
 
 impl<const D: usize, T> Vector<D, T> {
@@ -182,13 +233,17 @@ impl<const D: usize, T> Vector<D, T> {
 impl<const D: usize, T> Index<usize> for Vector<D, T> {
     type Output = T;
 
-    fn index(&self, index: usize) -> &Self::Output { &self.coords[index] }
+    fn index(&self, index: usize) -> &Self::Output {
+        &self.coords[index]
+    }
 }
 
 impl<const D: usize, T> Index<usize> for Point<D, T> {
     type Output = T;
 
-    fn index(&self, index: usize) -> &Self::Output { &self.coords[index] }
+    fn index(&self, index: usize) -> &Self::Output {
+        &self.coords[index]
+    }
 }
 
 impl<const D: usize, T> Vector<D, T> {
@@ -200,53 +255,95 @@ impl<const D: usize, T> Vector<D, T> {
     }
 }
 
+impl<const D: usize, T> Vector<D, T> {
+    /// Length of the vector according to Pythagoras
+    pub fn len(&self) -> f64
+    where
+        T: Copy + Add<T> + Mul<T, Output = T> + Zero + Into<f64>,
+    {
+        f64::sqrt(self.coords.iter().fold(T::zero(), |accum, c| accum + (*c * *c)).into())
+    }
+}
+
 impl<T> Vector<2, T>
 where
     T: Copy,
 {
-    pub const fn x(&self) -> T { self.coords[0] }
-    pub const fn y(&self) -> T { self.coords[1] }
+    pub const fn x(&self) -> T {
+        self.coords[0]
+    }
+    pub const fn y(&self) -> T {
+        self.coords[1]
+    }
 }
 
 impl<T> Vector<3, T>
 where
     T: Copy,
 {
-    pub const fn x(&self) -> T { self.coords[0] }
-    pub const fn y(&self) -> T { self.coords[1] }
-    pub const fn z(&self) -> T { self.coords[2] }
+    pub const fn x(&self) -> T {
+        self.coords[0]
+    }
+    pub const fn y(&self) -> T {
+        self.coords[1]
+    }
+    pub const fn z(&self) -> T {
+        self.coords[2]
+    }
 }
 
 impl<T> Vector<4, T>
 where
     T: Copy,
 {
-    pub const fn x(&self) -> T { self.coords[0] }
-    pub const fn y(&self) -> T { self.coords[1] }
-    pub const fn z(&self) -> T { self.coords[2] }
-    pub const fn w(&self) -> T { self.coords[3] }
+    pub const fn x(&self) -> T {
+        self.coords[0]
+    }
+    pub const fn y(&self) -> T {
+        self.coords[1]
+    }
+    pub const fn z(&self) -> T {
+        self.coords[2]
+    }
+    pub const fn w(&self) -> T {
+        self.coords[3]
+    }
 }
 
-pub const fn vector2<T>(x: T, y: T) -> Vector<2, T> { Vector { coords: [x, y] } }
-pub const fn vector3<T>(x: T, y: T, z: T) -> Vector<3, T> { Vector { coords: [x, y, z] } }
-pub const fn vector4<T>(w: T, x: T, y: T, z: T) -> Vector<4, T> { Vector { coords: [w, x, y, z] } }
+pub const fn vector2<T>(x: T, y: T) -> Vector<2, T> {
+    Vector { coords: [x, y] }
+}
+pub const fn vector3<T>(x: T, y: T, z: T) -> Vector<3, T> {
+    Vector { coords: [x, y, z] }
+}
+pub const fn vector4<T>(w: T, x: T, y: T, z: T) -> Vector<4, T> {
+    Vector { coords: [w, x, y, z] }
+}
 
 macro_rules! from_impl {
     ($tuple:tt; $count:expr) => {
         impl<T> From<$tuple> for Vector<$count, T> {
-            fn from(value: $tuple) -> Self { Vector { coords: value.into() } }
+            fn from(value: $tuple) -> Self {
+                Vector { coords: value.into() }
+            }
         }
 
         impl<T> From<$tuple> for Point<$count, T> {
-            fn from(value: $tuple) -> Self { Point { coords: value.into() } }
+            fn from(value: $tuple) -> Self {
+                Point { coords: value.into() }
+            }
         }
 
         impl<T> From<Vector<$count, T>> for $tuple {
-            fn from(value: Vector<$count, T>) -> Self { value.coords.into() }
+            fn from(value: Vector<$count, T>) -> Self {
+                value.coords.into()
+            }
         }
 
         impl<T> From<Point<$count, T>> for $tuple {
-            fn from(value: Point<$count, T>) -> Self { value.coords.into() }
+            fn from(value: Point<$count, T>) -> Self {
+                value.coords.into()
+            }
         }
     };
 }
@@ -254,6 +351,19 @@ macro_rules! from_impl {
 from_impl!( (T, T); 2 );
 from_impl!( (T, T, T); 3 );
 from_impl!( (T, T, T, T); 4 );
+
+impl<const D: usize, T> Vector<D, T> {
+    pub fn map<R, F>(self, mapping: F) -> Vector<D, R>
+    where
+        F: Fn(T) -> R,
+    {
+        Vector { coords: self.coords.map(|v| mapping(v)) }
+    }
+
+    pub fn cast<R: From<T>>(self) -> Vector<D, R> {
+        self.map(R::from)
+    }
+}
 
 pub fn unit_vector<const D: usize, T: Copy + One>() -> Vector<D, T> {
     Vector { coords: [T::one(); D] }
@@ -360,28 +470,67 @@ impl<const D: usize, T: Sub<Output = T> + Copy> Sub for Vector<D, T> {
 // point * const = point
 impl<const D: usize, T: Mul<Output = T> + Copy> Mul<T> for Point<D, T> {
     type Output = Point<D, T>;
-    fn mul(self, rhs: T) -> Point<D, T> { Point { coords: self.coords.map(|c| c * rhs) } }
+    fn mul(self, rhs: T) -> Point<D, T> {
+        Point { coords: self.coords.map(|c| c * rhs) }
+    }
 }
 
 // vector * const = vector
 impl<const D: usize, T: Mul<Output = T> + Copy> Mul<T> for Vector<D, T> {
     type Output = Vector<D, T>;
-    fn mul(self, rhs: T) -> Vector<D, T> { Vector { coords: self.coords.map(|c| c * rhs) } }
+    fn mul(self, rhs: T) -> Vector<D, T> {
+        Vector { coords: self.coords.map(|c| c * rhs) }
+    }
+}
+
+// point * vector = point
+impl<const D: usize, T: Mul<Output = T> + Copy> Mul<Vector<D, T>> for Point<D, T> {
+    type Output = Point<D, T>;
+    fn mul(self, rhs: Vector<D, T>) -> Self::Output {
+        let mut coords = self.coords;
+        for ix in 0..D {
+            coords[ix] = coords[ix] * rhs.coords[ix];
+        }
+        Point { coords }
+    }
 }
 
 // vector % const = vector
 impl<const D: usize, T: Rem<Output = T> + Copy> Rem<T> for Vector<D, T> {
     type Output = Vector<D, T>;
-    fn rem(self, rhs: T) -> Self::Output { Vector { coords: self.coords.map(|c| c % rhs) } }
+    fn rem(self, rhs: T) -> Self::Output {
+        Vector { coords: self.coords.map(|c| c % rhs) }
+    }
+}
+
+// vector<vector> * vector = vector
+impl<const D1: usize, const D2: usize, T> Mul<Vector<D1, T>> for Vector<D1, Vector<D2, T>>
+where
+    T: Default + Copy + Add<T, Output = T> + Mul<T, Output = T>,
+{
+    type Output = Vector<D2, T>;
+    fn mul(self, rhs: Vector<D1, T>) -> Self::Output {
+        let mut coords = [T::default(); D2];
+        for ix2 in 0..D2 {
+            for ix1 in 0..D1 {
+                coords[ix2] = coords[ix2] + (self.coords[ix1][ix2] * rhs[ix1]);
+            }
+        }
+        Vector { coords }
+    }
 }
 
 impl<const D: usize, T: Div<Output = T> + Copy> Div<T> for Vector<D, T> {
     type Output = Vector<D, T>;
-    fn div(self, rhs: T) -> Self::Output { Vector { coords: self.coords.map(|c| c / rhs) } }
+    fn div(self, rhs: T) -> Self::Output {
+        Vector { coords: self.coords.map(|c| c / rhs) }
+    }
 }
 
 impl<T: Mul<Output = T> + Sub<Output = T> + Copy> Vector<2, T> {
-    pub fn cross(self, rhs: Vector<2, T>) -> T { rhs.x() * self.y() - self.x() * rhs.y() }
+    pub fn cross(self, rhs: Vector<2, T>) -> T {
+        rhs.x() * self.y() - self.x() * rhs.y()
+    }
 }
 
 impl<const D: usize, T: Mul<Output = T> + One> Vector<D, T> {
@@ -393,7 +542,9 @@ impl<const D: usize, T: Mul<Output = T> + One> Vector<D, T> {
 impl<const D: usize, T: Neg<Output = T>> Neg for Vector<D, T> {
     type Output = Vector<D, T>;
 
-    fn neg(self) -> Self::Output { Vector { coords: self.coords.map(|x| x.neg()) } }
+    fn neg(self) -> Self::Output {
+        Vector { coords: self.coords.map(|x| x.neg()) }
+    }
 }
 
 impl<const D: usize, T: Rem<Output = T> + Add<Output = T> + PartialOrd + Default + Copy>
@@ -415,7 +566,9 @@ impl<const D: usize, T: Rem<Output = T> + Add<Output = T> + PartialOrd + Default
 }
 
 impl<const D: usize, T> From<Vector<D, T>> for Point<D, T> {
-    fn from(value: Vector<D, T>) -> Self { Point { coords: value.coords } }
+    fn from(value: Vector<D, T>) -> Self {
+        Point { coords: value.coords }
+    }
 }
 
 #[derive(Copy, Clone, PartialOrd, Ord, PartialEq, Eq, Hash)]
@@ -506,7 +659,9 @@ impl<const D: usize, T> BoundingBox<D, T> {
 }
 
 impl<const D: usize, T: Sub<Output = T> + Copy> BoundingBox<D, T> {
-    pub fn total_size(&self) -> Vector<D, T> { self.max - self.min }
+    pub fn total_size(&self) -> Vector<D, T> {
+        self.max - self.min
+    }
 }
 
 impl<const D: usize, T> BoundingBox<D, T>
@@ -603,14 +758,22 @@ mod tests {
     }
 
     #[test]
-    fn vector_add_vector() { assert_eq!(vector2(4, 4), vector2(1, 2) + vector2(3, 2)) }
+    fn vector_add_vector() {
+        assert_eq!(vector2(4, 4), vector2(1, 2) + vector2(3, 2))
+    }
 
     #[test]
-    fn point_sub_point() { assert_eq!(vector2(-1, 2), point2(4, 2) - point2(5, 0)) }
+    fn point_sub_point() {
+        assert_eq!(vector2(-1, 2), point2(4, 2) - point2(5, 0))
+    }
 
     #[test]
-    fn vector_sub_vector() { assert_eq!(vector2(0, 0), vector2(2, 4) - vector2(2, 4)) }
+    fn vector_sub_vector() {
+        assert_eq!(vector2(0, 0), vector2(2, 4) - vector2(2, 4))
+    }
 
     #[test]
-    fn multiply_vector() { assert_eq!(vector2(6, 6), vector2(2, 2) * 3) }
+    fn multiply_vector() {
+        assert_eq!(vector2(6, 6), vector2(2, 2) * 3)
+    }
 }
