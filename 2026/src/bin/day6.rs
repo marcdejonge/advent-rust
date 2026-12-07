@@ -1,20 +1,17 @@
-use advent_lib::{
-    builder::*, direction::Direction::*, geometry::*, grid::*, iter_utils::IteratorUtils,
-    parsing::*, *,
-};
+use advent_lib::direction::Direction::*;
+use advent_lib::{builder::*, geometry::*, grid::*, iter_utils::*, parsing::*, *};
 use fxhash::{FxHashMap, FxHashSet};
 
 type ID = u16;
-type Graph = FxHashMap<ID, FxHashSet<ID>>;
 
 #[parse_from(map(separated_map1(newline, separated_pair((), "-", separated_list1(",", ()))), complete_graph))]
-struct TangledLights(Graph);
+struct TangledLights(FxHashMap<ID, FxHashSet<ID>>);
 
 #[parse_from(map((), |tangled_lights: TangledLights| tangled_lights.untangle()))]
 struct Input(Grid<ID>);
 
-fn complete_graph(input: FxHashMap<u16, Vec<u16>>) -> Graph {
-    with_default(|output: &mut Graph| {
+fn complete_graph(input: FxHashMap<u16, Vec<u16>>) -> FxHashMap<ID, FxHashSet<ID>> {
+    with_default(|output: &mut FxHashMap<ID, FxHashSet<ID>>| {
         for (from, to) in input.iter() {
             for to in to {
                 output.entry(*from).or_default().insert(*to);
@@ -34,37 +31,36 @@ impl TangledLights {
 
     fn untangle(mut self) -> Grid<ID> {
         let size = self.0.len().isqrt() as i32; // We just assume that it's square and it fits
-        let mut grid = Grid::new_empty(size, size);
-        grid[(0, 0)] = *self.0.iter().find(|(_, to)| to.len() == 2).unwrap().0; // Pick a random corner
+        with(Grid::new_empty(size, size), |grid| {
+            grid[(0, 0)] = *self.0.iter().find(|(_, to)| to.len() == 2).unwrap().0; // Pick a random corner
 
-        let mut todo = std::collections::VecDeque::<Location>::new();
-        todo.push_back(point2(0, 1));
-        todo.push_back(point2(1, 0));
+            let mut todo = std::collections::VecDeque::<Location>::new();
+            todo.push_back(point2(0, 1));
+            todo.push_back(point2(1, 0));
 
-        while let Some(loc) = todo.pop_front() {
-            if grid.get(loc).is_some() {
-                let north_id = grid.get(loc + North).copied();
-                let west_id = grid.get(loc + West).copied();
-                todo.push_back(loc + East);
+            while let Some(loc) = todo.pop_front() {
+                if grid.get(loc).is_some() {
+                    let north_id = grid.get(loc + North).copied();
+                    let west_id = grid.get(loc + West).copied();
+                    todo.push_back(loc + East);
 
-                let next_id = if let Some(north_id) = north_id {
-                    if let Some(west_id) = west_id {
-                        *self.0[&north_id].intersection(&self.0[&west_id]).unwrap_single()
+                    let next_id = if let Some(north_id) = north_id {
+                        if let Some(west_id) = west_id {
+                            *self.0[&north_id].intersection(&self.0[&west_id]).unwrap_single()
+                        } else {
+                            todo.push_back(loc + South); // On the left side, make sure we also explore next lines
+                            *(&self.0[&north_id]).unwrap_next() // This will pick a random one for the first
+                        }
                     } else {
-                        todo.push_back(loc + South);
-                        *(&self.0[&north_id]).unwrap_next() // This will pick one for the first one
-                    }
-                } else {
-                    *(&self.0[&west_id.unwrap()]).unwrap_single()
-                };
+                        *(&self.0[&west_id.unwrap()]).unwrap_single()
+                    };
 
-                grid[loc] = next_id;
-                self.remove_link(next_id, north_id);
-                self.remove_link(next_id, west_id);
+                    grid[loc] = next_id;
+                    self.remove_link(next_id, north_id);
+                    self.remove_link(next_id, west_id);
+                }
             }
-        }
-
-        grid
+        })
     }
 }
 
@@ -73,39 +69,28 @@ fn calculate_part1(input: &Input) -> u16 {
     grid[(grid.width() / 2, grid.height() / 2)]
 }
 
-const TARGET_LOCATIONS_TEST: [Location; 3] = [point2(11, 20), point2(10, 22), point2(12, 20)];
-const TARGET_ID_TEST: ID = 7;
-
-const TARGET_LOCATIONS_REAL: [Location; 3] = [point2(47, 30), point2(29, 59), point2(56, 35)];
-const TARGET_ID_REAL: ID = 2026;
-
 fn calculate_part2(input: &Input) -> Location {
     let (target_locations, target_id) = if input.0.width() == 3 {
-        (TARGET_LOCATIONS_TEST, TARGET_ID_TEST)
+        ([point2(11, 20), point2(10, 22), point2(12, 20)], 7)
     } else {
-        (TARGET_LOCATIONS_REAL, TARGET_ID_REAL)
+        ([point2(47, 30), point2(29, 59), point2(56, 35)], 2026)
     };
 
-    // Calculate the fix points relative to the original one
-    let fix_1: Vector<2, f64> = (target_locations[1] - target_locations[0]).cast();
-    let fix_2: Vector<2, f64> = (target_locations[2] - target_locations[0]).cast();
-
-    // Now create the inverse matrix to put fix_1 at 0,1 and fix_2 at 1,0
-    let determinant = fix_2.cross(fix_1);
+    let rel_target_1: Vector<2, f64> = (target_locations[1] - target_locations[0]).cast();
+    let rel_target_2: Vector<2, f64> = (target_locations[2] - target_locations[0]).cast();
+    let determinant = rel_target_2.cross(rel_target_1);
     let inverse_matrix = vector2(
-        vector2(fix_2.y(), -fix_1.y()) / determinant,
-        vector2(-fix_2.x(), fix_1.x()) / determinant,
+        vector2(rel_target_2.y(), -rel_target_1.y()) / determinant,
+        vector2(-rel_target_2.x(), rel_target_1.x()) / determinant,
     );
 
-    // Use the current locations to determine the rotation matrix
     let curr_locations = [1, 2, 3].map(|id| input.0.find(|&cell| cell == id).unwrap());
-    let curr_1: Vector<2, f64> = (curr_locations[1] - curr_locations[0]).cast();
-    let curr_2: Vector<2, f64> = (curr_locations[2] - curr_locations[0]).cast();
-    let rotate_matrix = vector2(inverse_matrix * curr_1, inverse_matrix * curr_2);
+    let rel_curr_1: Vector<2, f64> = (curr_locations[1] - curr_locations[0]).cast();
+    let rel_curr_2: Vector<2, f64> = (curr_locations[2] - curr_locations[0]).cast();
+    let rotate_matrix = vector2(inverse_matrix * rel_curr_1, inverse_matrix * rel_curr_2);
 
-    // Now find the target relative to current zero and calculate back
-    let target = (input.0.find(|&cell| cell == target_id).unwrap() - curr_locations[0]).cast();
-    target_locations[0] + (rotate_matrix * target).map(|v| v.round() as i32)
+    let rel_target = (input.0.find(|&cell| cell == target_id).unwrap() - curr_locations[0]).cast();
+    target_locations[0] + (rotate_matrix * rel_target).map(|v| v.round() as i32)
 }
 
 day_main!(Input);
