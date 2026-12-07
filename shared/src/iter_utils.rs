@@ -135,6 +135,22 @@ pub trait IteratorUtils: IntoIterator {
         iter.next().filter(|_| iter.next().is_none())
     }
 
+    fn unwrap_single(self) -> Self::Item
+    where
+        Self: Sized,
+    {
+        self.single().expect("To contains exactly 1 items")
+    }
+
+    fn unwrap_next(self) -> Self::Item
+    where
+        Self: Sized,
+    {
+        self.into_iter()
+            .next()
+            .expect("At least one item to be available in the iterator")
+    }
+
     fn combinations<const D: usize>(self) -> impl Iterator<Item = [Self::Item; D]>
     where
         Self: Sized,

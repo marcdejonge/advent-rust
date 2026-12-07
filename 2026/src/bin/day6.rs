@@ -1,4 +1,7 @@
-use advent_lib::{builder::*, direction::Direction::*, geometry::*, grid::*, parsing::*, *};
+use advent_lib::{
+    builder::*, direction::Direction::*, geometry::*, grid::*, iter_utils::IteratorUtils,
+    parsing::*, *,
+};
 use fxhash::{FxHashMap, FxHashSet};
 
 type ID = u16;
@@ -22,9 +25,11 @@ fn complete_graph(input: FxHashMap<u16, Vec<u16>>) -> Graph {
 }
 
 impl TangledLights {
-    fn remove_link(&mut self, from: u16, to: u16) {
-        self.0.get_mut(&from).unwrap().remove(&to);
-        self.0.get_mut(&to).unwrap().remove(&from);
+    fn remove_link(&mut self, from: u16, to: Option<u16>) {
+        if let Some(to) = to {
+            self.0.get_mut(&from).unwrap().remove(&to);
+            self.0.get_mut(&to).unwrap().remove(&from);
+        }
     }
 
     fn untangle(mut self) -> Grid<ID> {
@@ -38,33 +43,24 @@ impl TangledLights {
 
         while let Some(loc) = todo.pop_front() {
             if grid.get(loc).is_some() {
-                match (
-                    grid.get(loc + North).copied(),
-                    grid.get(loc + West).copied(),
-                ) {
-                    (Some(nid), Some(wid)) => {
-                        // If both exist, we should be able to find the ID by the overlap
-                        let next_id = *self.0[&nid].intersection(&self.0[&wid]).next().unwrap();
-                        grid[loc] = next_id;
-                        self.remove_link(next_id, nid);
-                        self.remove_link(next_id, wid);
-                        todo.push_back(loc + East);
-                    }
-                    (Some(nid), None) => {
-                        let next_id = *self.0[&nid].iter().next().unwrap();
-                        grid[loc] = next_id;
-                        self.remove_link(next_id, nid);
-                        todo.push_back(loc + East);
+                let north_id = grid.get(loc + North).copied();
+                let west_id = grid.get(loc + West).copied();
+                todo.push_back(loc + East);
+
+                let next_id = if let Some(north_id) = north_id {
+                    if let Some(west_id) = west_id {
+                        *self.0[&north_id].intersection(&self.0[&west_id]).unwrap_single()
+                    } else {
                         todo.push_back(loc + South);
+                        *(&self.0[&north_id]).unwrap_next() // This will pick one for the first one
                     }
-                    (None, Some(wid)) => {
-                        let next_id = *self.0[&wid].iter().next().unwrap();
-                        grid[loc] = next_id;
-                        self.remove_link(next_id, wid);
-                        todo.push_back(loc + East);
-                    }
-                    _ => unreachable!(), // It should always have something to base it on
-                }
+                } else {
+                    *(&self.0[&west_id.unwrap()]).unwrap_single()
+                };
+
+                grid[loc] = next_id;
+                self.remove_link(next_id, north_id);
+                self.remove_link(next_id, west_id);
             }
         }
 
