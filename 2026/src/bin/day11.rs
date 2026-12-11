@@ -51,19 +51,19 @@ fn calculate_part1(input: &[Calculation]) -> i64 {
 }
 
 fn optimize(mut input: Vec<RangeInclusive<i64>>) -> Vec<RangeInclusive<i64>> {
-    for left_ix in 0..input.len() {
-        let mut right_ix = left_ix + 1;
-        while right_ix < input.len() {
-            let a = &input[left_ix];
-            let b = &input[right_ix];
+    input.sort_unstable_by_key(|range| *range.start());
 
-            if *a.start() <= *b.end() + 1 && *b.start() <= *a.end() + 1 {
-                let new_range = (*a.start()).min(*b.start())..=((*a.end()).max(*b.end()));
-                input.swap_remove(right_ix);
-                *input.get_mut(left_ix).unwrap() = new_range;
-            } else {
-                right_ix += 1;
-            }
+    let mut ix = 0;
+    while ix < input.len() - 1 {
+        let a = &input[ix];
+        let b = &input[ix + 1];
+
+        if *b.start() <= *a.end() + 1 {
+            let new_range = *a.start()..=((*a.end()).max(*b.end()));
+            input.remove(ix + 1);
+            *input.get_mut(ix).unwrap() = new_range;
+        } else {
+            ix += 1;
         }
     }
 
@@ -73,23 +73,17 @@ fn optimize(mut input: Vec<RangeInclusive<i64>>) -> Vec<RangeInclusive<i64>> {
 fn calculate_part2(input: &[Calculation]) -> usize {
     let mut working_segments = vec![2026..=2026];
 
-    for (ix, calc) in input.iter().enumerate().rev() {
-        println!(
-            "{} steps left, currently have {} segments",
-            ix + 1,
-            working_segments.len()
-        );
-
+    for calc in input.iter().rev() {
         let mut new_segments = Vec::with_capacity(working_segments.len() * 2);
         let if_statement = match calc {
             Calculation::Add(nr, st) => {
-                for segment in &working_segments {
+                for segment in working_segments.iter() {
                     new_segments.push((*segment.start() - *nr)..=(*segment.end() - *nr))
                 }
                 st
             }
             Calculation::SubFrom(nr, st) => {
-                for segment in &working_segments {
+                for segment in working_segments.iter().rev() {
                     new_segments.push((*nr - *segment.end())..=(*nr - *segment.start()))
                 }
                 st
