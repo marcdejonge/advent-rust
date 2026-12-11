@@ -17,14 +17,8 @@ impl Input {
             self.seed.chars().nth(ix - 1).unwrap()
         } else {
             // len after n steps = seed.len + n*(n+1)/2 (Triangle number sequence)
-            let mut step = ((ix - self.seed.len()) * 2).isqrt();
-            let mut size = self.seed.len() + step * (step + 1) / 2;
-            // This backwards calculation is approximate, we might undershoot by 1
-            if ix > size {
-                step += 1;
-                size += step;
-            }
-
+            let step = ((8 * (ix - self.seed.len())).isqrt() - 1) / 2 + 1;
+            let size = self.seed.len() + step * (step + 1) / 2;
             self.calc(step + (size - ix))
         }
     }
