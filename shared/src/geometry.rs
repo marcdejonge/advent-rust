@@ -44,6 +44,31 @@ where
     }
 }
 
+impl<const D: usize, T> Debug for Vector<D, T>
+where
+    T: Debug,
+{
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        debug(&self.coords, "Vector", f)
+    }
+}
+
+impl<const D: usize, T> Display for Vector<D, T>
+where
+    T: Display,
+{
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        for ix in 0..D {
+            if ix == 0 {
+                f.write_char('(')?;
+            } else {
+                f.write_char(',')?;
+            }
+            self.coords[ix].fmt(f)?;
+        }
+        f.write_char(')')
+    }
+}
 impl<const D: usize, T> Default for Point<D, T>
 where
     T: Default + Copy,
@@ -199,15 +224,6 @@ where
     }
 }
 
-impl<const D: usize, T> Debug for Vector<D, T>
-where
-    T: Debug,
-{
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        debug(&self.coords, "Vector", f)
-    }
-}
-
 impl<const D: usize, T> Default for Vector<D, T>
 where
     T: Default + Copy,
@@ -351,6 +367,19 @@ macro_rules! from_impl {
 from_impl!( (T, T); 2 );
 from_impl!( (T, T, T); 3 );
 from_impl!( (T, T, T, T); 4 );
+
+impl<const D: usize, T> Point<D, T> {
+    pub fn map<R, F>(self, mapping: F) -> Point<D, R>
+    where
+        F: Fn(T) -> R,
+    {
+        Point { coords: self.coords.map(|v| mapping(v)) }
+    }
+
+    pub fn cast<R: From<T>>(self) -> Point<D, R> {
+        self.map(R::from)
+    }
+}
 
 impl<const D: usize, T> Vector<D, T> {
     pub fn map<R, F>(self, mapping: F) -> Vector<D, R>
