@@ -53,19 +53,33 @@ fn calculate_part1(input: &[Calculation]) -> i64 {
 fn optimize(mut input: Vec<RangeInclusive<i64>>) -> Vec<RangeInclusive<i64>> {
     input.sort_unstable_by_key(|range| *range.start());
 
-    let mut ix = 0;
-    while ix < input.len() - 1 {
-        let a = &input[ix];
-        let b = &input[ix + 1];
+    let mut save_ix = 0;
+    let mut left_ix = 0;
+    let mut right_ix = left_ix + 1;
+    while right_ix < input.len() {
+        let a = &input[left_ix];
+        let b = &input[right_ix];
 
-        if *b.start() <= *a.end() + 1 {
+        if b.is_empty() {
+            right_ix += 1;
+        } else if *b.start() <= *a.end() + 1 {
             let new_range = *a.start()..=((*a.end()).max(*b.end()));
-            input.remove(ix + 1);
-            *input.get_mut(ix).unwrap() = new_range;
+            *input.get_mut(left_ix).unwrap() = new_range;
+            right_ix += 1;
         } else {
-            ix += 1;
+            if save_ix < left_ix {
+                input[save_ix] = input[left_ix].clone();
+            }
+            save_ix += 1;
+            left_ix = right_ix;
+            right_ix = left_ix + 1;
         }
     }
+    if save_ix < left_ix {
+        input[save_ix] = input[left_ix].clone();
+    }
+    save_ix += 1;
+    unsafe { input.set_len(save_ix) };
 
     input
 }
