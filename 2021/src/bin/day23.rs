@@ -148,7 +148,7 @@ fn find_moves_from_rooms_into_hallway<const D: usize>(results: &mut Neighbours<D
 }
 
 impl<const D: usize> SearchGraphWithGoal for ExploreMaze<D> {
-    fn is_goal(&self, maze: Self::Node) -> bool {
+    fn is_goal(&self, maze: &Self::Node) -> bool {
         maze.hallway.iter().all(|p| *p == Empty)
             && maze.rooms[0].iter().all(|p| *p == Amber)
             && maze.rooms[1].iter().all(|p| *p == Bronze)
@@ -156,7 +156,7 @@ impl<const D: usize> SearchGraphWithGoal for ExploreMaze<D> {
             && maze.rooms[3].iter().all(|p| *p == Desert)
     }
 
-    fn heuristic(&self, maze: Self::Node) -> Self::Score {
+    fn heuristic(&self, maze: &Self::Node) -> Self::Score {
         let mut score = 0u64;
         for (room_ix, wanted_amphipod) in [(0, Amber), (1, Bronze), (2, Copper), (3, Desert)] {
             for (depth, amphipod) in maze.rooms[room_ix].iter().enumerate() {

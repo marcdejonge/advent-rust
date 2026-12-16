@@ -117,6 +117,13 @@ where
         Point { coords: [self.coords[0], self.coords[1].max(y)] }
     }
 
+    pub fn neighbours(&self) -> [Self; 4]
+    where
+        T: Add + Neg<Output = T> + One + Zero,
+    {
+        crate::direction::Direction::ALL.map(|step| *self + Vector::<2, T>::from(step))
+    }
+
     pub fn cardinal_neighbours(&self) -> [Self; 8]
     where
         T: Add + Neg<Output = T> + One + Zero,

@@ -63,8 +63,8 @@ fn calculate_part2(grid: &Grid<Node>) -> usize {
     }
 
     impl SearchGraphWithGoal for GraphPart2<'_> {
-        fn is_goal(&self, location: Location) -> bool {
-            self.grid.get(location).unwrap().height == 0
+        fn is_goal(&self, location: &Location) -> bool {
+            self.grid.get(*location).unwrap().height == 0
         }
     }
 

@@ -138,10 +138,10 @@ impl SearchGraph for StormGraph<'_> {
 }
 
 impl SearchGraphWithGoal for StormGraph<'_> {
-    fn is_goal(&self, person: Self::Node) -> bool {
+    fn is_goal(&self, person: &Self::Node) -> bool {
         person.loc == self.goal
     }
-    fn heuristic(&self, person: Self::Node) -> Self::Score {
+    fn heuristic(&self, person: &Self::Node) -> Self::Score {
         (self.goal - person.loc).euler()
     }
 }

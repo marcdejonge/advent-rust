@@ -39,11 +39,11 @@ impl SearchGraph for Memory {
 }
 
 impl SearchGraphWithGoal for Memory {
-    fn is_goal(&self, loc: Location) -> bool {
-        loc == self.target
+    fn is_goal(&self, loc: &Location) -> bool {
+        *loc == self.target
     }
-    fn heuristic(&self, loc: Location) -> Self::Score {
-        (loc - self.target).euler()
+    fn heuristic(&self, loc: &Location) -> Self::Score {
+        (*loc - self.target).euler()
     }
 }
 

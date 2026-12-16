@@ -848,11 +848,11 @@ where
     S: Copy + Default + Eq + Add<S, Output = S> + Ord,
     FH: Fn(Vector<2, i32>) -> S,
 {
-    fn is_goal(&self, curr: Location) -> bool {
-        curr == self.goal
+    fn is_goal(&self, curr: &Location) -> bool {
+        *curr == self.goal
     }
 
-    fn heuristic(&self, curr: Location) -> Self::Score {
-        (self.heuristic_score)(self.goal - curr)
+    fn heuristic(&self, curr: &Location) -> Self::Score {
+        (self.heuristic_score)(self.goal - *curr)
     }
 }

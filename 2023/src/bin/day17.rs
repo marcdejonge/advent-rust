@@ -88,11 +88,11 @@ impl SearchGraph for Target<'_> {
 }
 
 impl SearchGraphWithGoal for Target<'_> {
-    fn is_goal(&self, node: Self::Node) -> bool {
+    fn is_goal(&self, node: &Self::Node) -> bool {
         self.goal() == node.loc && node.straight_steps >= self.min_steps
     }
 
-    fn heuristic(&self, node: Self::Node) -> Self::Score {
+    fn heuristic(&self, node: &Self::Node) -> Self::Score {
         (self.goal() - node.loc).euler()
     }
 }
