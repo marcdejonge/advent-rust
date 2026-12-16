@@ -1,6 +1,7 @@
-use advent_lib::{direction::Direction, grid::*, parsing::*, search::*, *};
+use advent_lib::{builder::*, direction::*, grid::*, parsing::*, search::*, *};
 use rayon::prelude::*;
 use smallvec::SmallVec;
+use std::collections::VecDeque;
 
 #[repr(u8)]
 #[derive(FromRepr, PartialEq, Clone, Copy)]
@@ -15,55 +16,42 @@ fn is_open(field: Option<&Field>) -> bool {
     if let Some(&field) = field { field != Field::Blocked } else { false }
 }
 
-struct SearchGridSingle<'a>(&'a Grid<Field>);
-
-impl<'a> SearchGraph for SearchGridSingle<'a> {
-    type Node = Location;
-    type Score = usize;
-
-    fn neighbours(&self, node: &Self::Node) -> impl IntoIterator<Item = (Self::Node, Self::Score)> {
-        node.neighbours()
-            .iter()
-            .filter_map(|&loc| if is_open(self.0.get(loc)) { Some((loc, 1)) } else { None })
-            .collect::<SmallVec<[_; 4]>>()
-    }
-}
-
-impl<'a> SearchGraphWithGoal for SearchGridSingle<'a> {
-    fn is_goal(&self, node: &Self::Node) -> bool {
-        self.0.get(*node) == Some(&Field::Shelter)
-    }
-}
-
 #[parse_from(separated_list1(double_line_ending, ()))]
 struct Input(Vec<Grid<Field>>);
 
-fn calculate_part1(input: &Input) -> usize {
-    input
-        .0
-        .iter()
-        .map(|grid| {
-            grid.locations_where(|field| field == &Field::Robot)
-                .map(|start| a_star_search(&SearchGridSingle(grid), start).unwrap().len() - 1)
-                .sum::<usize>()
-        })
-        .product::<usize>()
+struct SearchGrid {
+    distances: Grid<usize>,
 }
 
-struct SearchGridMulti<'a> {
-    grid: &'a Grid<Field>,
-    targets: SmallVec<[Location; 12]>,
-}
+const UNREACHABLE: usize = usize::MAX;
 
-impl<'a> SearchGridMulti<'a> {
-    fn new(grid: &'a Grid<Field>) -> Self {
-        let targets = grid.locations_where(|field| field == &Field::Shelter).collect();
-        Self { grid, targets }
+impl SearchGrid {
+    fn new(grid: &Grid<Field>) -> Self {
+        Self {
+            distances: with(
+                Grid::new_default(UNREACHABLE, grid.width(), grid.height()),
+                |distance| {
+                    let mut queue: VecDeque<_> = grid
+                        .locations_where_eq(&Field::Shelter)
+                        .inspect(|&loc| distance[loc] = 0)
+                        .collect();
+                    while let Some(curr) = queue.pop_front() {
+                        let next_distance = distance[curr] + 1;
+                        for next in curr.neighbours() {
+                            if is_open(grid.get(next)) && distance[next] == UNREACHABLE {
+                                distance[next] = next_distance;
+                                queue.push_back(next);
+                            }
+                        }
+                    }
+                },
+            ),
+        }
     }
 }
 
-impl<'a> SearchGraph for SearchGridMulti<'a> {
-    type Node = SmallVec<[Location; 12]>;
+impl SearchGraph for SearchGrid {
+    type Node = SmallVec<[Location; 12]>; // 12 is the max amount of robots in the real input
     type Score = usize;
 
     fn neighbours(&self, node: &Self::Node) -> impl IntoIterator<Item = (Self::Node, Self::Score)> {
@@ -72,7 +60,7 @@ impl<'a> SearchGraph for SearchGridMulti<'a> {
                 .iter()
                 .map(|&curr| {
                     let next = curr + dir;
-                    if is_open(self.grid.get(next)) { next } else { curr }
+                    if self.distances[next] != UNREACHABLE { next } else { curr }
                 })
                 .collect();
             if &next != node { Some((next, 1)) } else { None }
@@ -80,28 +68,36 @@ impl<'a> SearchGraph for SearchGridMulti<'a> {
     }
 }
 
-impl<'a> SearchGraphWithGoal for SearchGridMulti<'a> {
+impl<'a> SearchGraphWithGoal for SearchGrid {
     fn is_goal(&self, node: &Self::Node) -> bool {
-        node == &self.targets
+        self.heuristic(node) == 0 // The heuristic is very acurate and only return 0 when the goal is reached
     }
 
     fn heuristic(&self, node: &Self::Node) -> Self::Score {
-        (0..node.len())
-            .map(|ix| (node[ix] - self.targets[ix]).euler() as usize)
-            .max() // The furthest away determines the minimum steps needed
-            .unwrap()
+        node.iter().map(|&loc| self.distances[loc]).max().unwrap()
     }
 }
 
+impl Input {
+    fn calc(&self, mapping: impl Fn(&Grid<Field>) -> usize + Sync + Send) -> usize {
+        self.0.par_iter().map(mapping).product()
+    }
+}
+
+fn calculate_part1(input: &Input) -> usize {
+    input.calc(|grid| {
+        let search_grid = SearchGrid::new(grid);
+        grid.locations_where_eq(&Field::Robot)
+            .map(|start| search_grid.distances[start])
+            .sum()
+    })
+}
+
 fn calculate_part2(input: &Input) -> usize {
-    input
-        .0
-        .par_iter()
-        .map(|grid| {
-            let initial = grid.locations_where(|field| field == &Field::Robot).collect();
-            a_star_search(&SearchGridMulti::new(grid), initial).unwrap().len() - 1
-        })
-        .product::<usize>()
+    input.calc(|grid| {
+        let initial = grid.locations_where_eq(&Field::Robot).collect();
+        a_star_search(&SearchGrid::new(grid), initial).unwrap().len() - 1
+    })
 }
 
 day_main!(Input);

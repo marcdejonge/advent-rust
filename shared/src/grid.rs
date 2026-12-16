@@ -249,6 +249,13 @@ impl<T> Grid<T> {
         self.entries().filter(move |(_, field)| predicate(*field)).map(|(loc, _)| loc)
     }
 
+    pub fn locations_where_eq(&self, value: &T) -> impl Iterator<Item = Location>
+    where
+        T: PartialEq,
+    {
+        self.locations_where(move |field| field == value)
+    }
+
     pub fn entries(&self) -> Indexed<Iter<'_, T>> {
         Indexed::new(self.items.iter(), self.width())
     }
